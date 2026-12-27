@@ -38,6 +38,8 @@ export function ProjectsSection() {
                 <img
                   src={resolveProjectImage(project.image)}
                   alt={project.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
