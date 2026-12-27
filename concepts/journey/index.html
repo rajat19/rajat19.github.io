@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C · Journey — Rajat Srivastava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Mukta:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe7d6; --ink:#1c2541; --mute:#585d75; --rule:#d5c9ae; --route:#d9480f; --yellow:#f6c915;
+  --head:"Bricolage Grotesque","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Mukta","Kohinoor Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;width:100%;height:auto}
+:focus-visible{outline:2px solid var(--route);outline-offset:3px;border-radius:3px}
+
+.top{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;justify-content:space-between;padding:16px 22px;font:600 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.top a{pointer-events:auto;text-decoration:none;background:var(--paper);padding:8px 10px;border:1.5px solid var(--ink);border-radius:4px}
+.top span{background:var(--paper);padding:8px 2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.mapwrap{position:sticky;top:0;height:100vh;height:100dvh}
+#map{display:block;width:100%;height:100%}
+.hud{position:absolute;left:16px;bottom:16px;padding:8px 12px 8px 8px;background:var(--paper);border-radius:4px;font:600 13px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hud b{display:block;font:800 clamp(2rem,3.4vw,3.2rem)/1 var(--head);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;text-transform:none}
+.hud b small{font-size:.45em;letter-spacing:0;margin-left:.2em}
+
+.story{padding:0 clamp(20px,4vw,64px) 0 clamp(4px,1.5vw,24px)}
+.ch{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:56px 0;max-width:34rem;transition:opacity .35s}
+.ch.hero{min-height:100vh}
+.ch:not(.on){opacity:.28}
+.kicker{font:600 13px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--route);margin:0 0 18px}
+h1{font:800 clamp(2.9rem,5.6vw,5.4rem)/.95 var(--head);letter-spacing:-.035em;margin:0 0 24px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--route)}
+.lede{font-size:clamp(1.1rem,1.5vw,1.3rem);margin:0 0 28px;max-width:30em}
+.lede b{font-weight:600}
+.scroll{font:600 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0}
+.scroll::after{content:"↓";display:inline-block;margin-left:8px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* station board */
+.board{align-self:flex-start;display:flex;flex-direction:column;align-items:center;position:relative;background:var(--yellow);color:#111;
+  border:3px solid #111;border-radius:6px;padding:8px 28px 9px;margin:0 0 44px;box-shadow:5px 5px 0 rgba(28,37,65,.16)}
+.board::before,.board::after{content:"";position:absolute;top:100%;width:6px;height:24px;background:#111}
+.board::before{left:22px}.board::after{right:22px}
+.board .hi{font:800 2rem/1.25 var(--body)}
+.board .en{font:800 1.45rem/1.1 var(--head);letter-spacing:.07em;text-transform:uppercase}
+.board .yr{align-self:stretch;text-align:center;font:600 .8rem/1 var(--body);letter-spacing:.1em;border-top:2px solid #111;margin-top:9px;padding-top:7px}
+h2{font:700 clamp(2rem,3.4vw,3rem)/1 var(--head);letter-spacing:-.03em;margin:0 0 16px}
+.ch>p{margin:0 0 18px}
+.job{border-top:1.5px solid var(--rule);padding:14px 0 4px}
+.job h3{font:700 1.2rem/1.25 var(--head);margin:0}
+.job h3 span{font:500 1rem/1.3 var(--body);color:var(--mute);margin-left:6px}
+.job .when{font:600 .78rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 8px}
+.job ul{margin:0 0 8px;padding-left:1.1em}
+.job li{margin-bottom:2px}
+.job li::marker{color:var(--route)}
+.tags{font:500 .9rem/1.5 var(--body);color:var(--mute);margin:0 0 8px}
+.star{display:inline-block;background:var(--ink);color:var(--paper);font:600 .82rem/1 var(--body);padding:7px 10px;border-radius:3px;margin:4px 6px 6px 0}
+.km{font:700 1rem/1 var(--head);color:var(--route);margin:0 0 10px!important;letter-spacing:.01em}
+
+.trips{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.trips a{text-decoration:none;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fbf7ec;transition:transform .2s,box-shadow .2s}
+.trips a:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.trips img{aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1.5px solid var(--ink)}
+.trips div{padding:12px 14px 14px;font-size:.95rem;line-height:1.4}
+.trips b{display:block;font:700 1.15rem/1.2 var(--head);margin-bottom:2px}
+.note{font-size:.85rem;color:var(--mute);margin-top:28px!important}
+
+@media (max-width:860px){
+  .stage{display:block}
+  .mapwrap{height:46vh;height:46svh;z-index:2;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+  .hud{left:8px;top:8px;bottom:auto}
+  .top span{display:none}.top{justify-content:flex-end;padding:10px 12px}
+  .story{padding:0 20px}
+  .ch,.ch.hero{min-height:62vh;padding:40px 0}
+  .trips{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><span>Rajat Srivastava</span><a href="../">← Concepts</a></div>
+
+<main class="stage">
+  <div class="mapwrap">
+    <canvas id="map" role="img" aria-label="Dot map of India with Rajat's route drawn across it: Kanpur, Ghaziabad, Noida, Bangalore, Hyderabad, then Lucknow. The route advances as the page scrolls."></canvas>
+    <div class="hud" aria-hidden="true"><b><span id="km">0</span><small>km</small></b><span id="leg">Six stops ahead</span></div>
+  </div>
+
+  <div class="story">
+    <section class="ch hero on">
+      <p class="kicker">Rajat Srivastava · Principal Engineer, Atlassian</p>
+      <h1>Kanpur to Lucknow, <em>the long way round.</em></h1>
+      <p class="lede">Six cities, five companies and <b><span data-total>3,706</span> km</b> of India between a school in Kanpur and a desk <b><span data-home>76</span> km</b> up the road. Backend and distributed systems the whole way.</p>
+      <p class="scroll">Scroll to travel</p>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">कानपुर</span><span class="en">Kanpur</span><span class="yr">1999 — 2012</span></div>
+      <h2>Where it starts.</h2>
+      <p>Thirteen years at Dr. VSEC. Maths, physics, chemistry, and the first computer science classes.</p>
+      <p><span class="star">ICSE 89.71%</span><span class="star">ISC 89.67%</span></p>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">गाज़ियाबाद</span><span class="en">Ghaziabad</span><span class="yr">2013 — 2017</span></div>
+      <p class="km">+ <span data-leg="0">376</span> km</p>
+      <h2>Learning to build.</h2>
+      <p>B.Tech in Computer Science at Ajay Kumar Garg Engineering College, and research analyst at its Open Source R&amp;D Center.</p>
+      <div class="job"><h3>First things shipped</h3>
+        <ul><li>Timetable Management, used by the college for faculty schedules</li><li>Model Paper Portal for the state technical university (AKTU)</li></ul></div>
+      <p><span class="star">Letter of Appreciation, Governor of UP · 2016</span></p>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">नोएडा</span><span class="en">Noida</span><span class="yr">2017 — 2021</span></div>
+      <p class="km">+ <span data-leg="1">16</span> km</p>
+      <h2>First jobs, first scale.</h2>
+      <div class="job"><h3>Smartprix <span>Software Developer</span></h3><p class="when">Jun 2017 – Aug 2018</p>
+        <ul><li>Price comparison engine for consumer electronics</li><li>Real-time price tracking, and the mobile app</li></ul></div>
+      <div class="job"><h3>Paytm <span>Software Engineer → Senior</span></h3><p class="when">Aug 2018 – Jul 2021</p>
+        <ul><li>Core reward engine handling millions of transactions</li><li>Cashback, scratch cards, and the fraud detection behind them</li></ul>
+        <p class="tags">Node.js · Java · Kafka · Storm · Cassandra · Redis</p></div>
+      <p><span class="star">Paytm Rockstar · 2019, 2020</span></p>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">बेंगलुरु</span><span class="en">Bangalore</span><span class="yr">2021 — 2022</span></div>
+      <p class="km">+ <span data-leg="2">1,731</span> km</p>
+      <h2>South, to the storefront.</h2>
+      <div class="job"><h3>Myntra <span>Senior Software Engineer</span></h3><p class="when">Aug 2021 – Apr 2022</p>
+        <ul><li>Storefront team: the service that takes all of Myntra's traffic</li><li>Performance under millions of concurrent users</li><li>Caching that cut page load times</li></ul>
+        <p class="tags">Go · Redis · Postgres</p></div>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">हैदराबाद</span><span class="en">Hyderabad</span><span class="yr">2022 — 2026</span></div>
+      <p class="km">+ <span data-leg="3">501</span> km</p>
+      <h2>Search, in India's languages.</h2>
+      <div class="job"><h3>Indeed <span>Senior → Staff Software Engineer</span></h3><p class="when">May 2022 – Dec 2026</p>
+        <ul><li>Indian-language detection and indexing for jobs, on n-gram probabilistic models</li><li>The recommendation system behind Indeed Talent Scout</li><li>Led a team of 7 engineers</li></ul>
+        <p class="tags">Java · Spring Boot · Kafka · React · Python · LLMs</p></div>
+      <p><span class="star">Hackathon runner-up · 2024, 2025</span></p>
+    </section>
+
+    <section class="ch">
+      <div class="board"><span class="hi" lang="hi">लखनऊ</span><span class="en">Lucknow</span><span class="yr">Dec 2026 — now</span></div>
+      <p class="km">+ <span data-leg="4">1,082</span> km</p>
+      <h2>Almost home.</h2>
+      <p><span data-home>76</span> km from the school where this map starts. The team is in Bangalore; the dotted line is the commute.</p>
+      <div class="job"><h3>Atlassian <span>Principal Engineer</span></h3><p class="when">Dec 2026 – present</p>
+        <ul><li>Predicting how Jira and Confluence will perform after a move from Data Center to Cloud</li><li>An investigation framework for post-migration incidents</li></ul>
+        <p class="tags">Kotlin · Python · Postgres · Databricks · ML Ops · LLMs</p></div>
+    </section>
+
+    <section class="ch">
+      <p class="kicker">Side trips</p>
+      <h2>The map habit followed me home.</h2>
+      <p>Two of the 24 side projects are about going places.</p>
+      <div class="trips">
+        <a href="https://rajat19.github.io/travel/"><img src="../assets/travel.jpg" alt="Wanderer: a world map coloured by temperature" loading="lazy"><div><b>Wanderer</b>Where to go and when: weather, rainfall and the best places, by country and month.</div></a>
+        <a href="https://rajat19.github.io/travelog/"><img src="../assets/travelog.jpg" alt="Travelog: a travel blog with a globe of visited places" loading="lazy"><div><b>Travelog</b>The travel blog: 8 countries and 17 cities so far.</div></a>
+      </div>
+      <p class="note">Concept C of 3 · mockup only. Hero and the career route are designed; projects and contact would continue below the map as full-width sections.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+// ---- data -----------------------------------------------------------------
+// Simplified outline of India [lon,lat]; stylised, only used to place dots.
+const IN=[[68.2,23.6],[68.8,24.3],[70.9,24.4],[70.2,25.6],[70.1,26.5],[69.5,26.9],[70.3,28],[71.9,27.95],[72.9,29],[73.9,30],[74.6,31.1],[74.6,32],
+[75.3,32.3],[74.4,32.8],[73.7,33.9],[73.3,34.8],[72.6,35.9],[73.6,36.9],[74.8,37.1],[76,36.4],[77.8,35.5],[79.2,35.9],[80.3,35.5],[79.9,34.6],[79.5,33.9],
+[78.8,33.4],[79.4,32.6],[78.5,32.4],[78.8,31.2],[80.1,30.6],[81,30.2],[80.1,28.8],[81.7,27.9],[83.3,27.35],[84.6,27],[85.8,26.6],[87.1,26.4],[88.1,26.4],
+[88,27.2],[88.1,27.9],[88.8,28.05],[88.9,27.3],[89.8,26.7],[91,26.8],[92.1,26.85],[91.6,27.8],[92.6,27.9],[93.6,28.7],[94.7,29.3],[96,29.4],[97.4,28.2],
+[97.1,27.1],[96,27.2],[95.2,26.6],[94.6,25.4],[94.7,24.7],[94.2,23.9],[93.4,24],[93.3,23],[92.8,21.95],[92.3,22.7],[92.3,23.7],[91.95,23.7],[91.6,22.95],
+[91.2,23.5],[91.2,24.1],[92.1,24.4],[92.4,25],[91,25.2],[89.85,25.3],[89.8,26],[89.1,26.2],[88.4,26.5],[88.1,25.8],[88.9,25.2],[88.1,24.5],[88.7,24.3],
+[88.75,23.3],[89.05,21.9],[88.9,21.55],[88.2,21.6],[87,21.5],[86.9,20.8],[86.4,19.95],[84.9,19.1],[84,18.2],[83.3,17.6],[82.3,16.65],[81.1,15.8],
+[80.05,15],[80.3,13.1],[79.85,11.8],[79.85,10.4],[79.3,10.3],[78.95,9.3],[78.2,8.8],[77.55,8.08],[76.5,9.3],[76.2,10.1],[75.8,11.3],[74.8,12.9],
+[74,15],[73.3,17],[72.8,19],[72.7,20],[72.65,21.3],[72.5,22.3],[72.1,21.2],[71,20.75],[70.4,20.9],[68.97,22.25],[70.3,22.95],[69.2,22.85],[68.5,23.2]];
+// stops: name, lon, lat, label side
+const ST=[['Kanpur',80.33,26.45,-1],['Ghaziabad',77.45,28.67,1],['Noida',77.39,28.54,-1],['Bangalore',77.59,12.97,-1],['Hyderabad',78.49,17.39,1],['Lucknow',80.95,26.85,1]];
+const REF=[['Delhi',77.21,28.61,-1],['Mumbai',72.88,19.08,-1],['Kolkata',88.36,22.57,1],['Chennai',80.27,13.08,1]];
+// cameras per chapter: centre lon, centre lat, lon span, lat span
+const ALL=[82.5,22.2,31,31.5];
+const CAM=[ALL,[79.5,27.2,8,5.6],[78.6,27.8,5.4,4],[77.4,28.6,1.5,1.1],[79,20.5,19,22],[78.5,15.2,10,9],[79.8,26,9,6],ALL];
+
+// ---- geometry -------------------------------------------------------------
+const R=Math.PI/180, cl=(v,a,b)=>Math.min(b,Math.max(a,v)), ss=t=>t*t*(3-2*t);
+const km=(a,b)=>{const q=Math.sin((b[2]-a[2])*R/2)**2+Math.cos(a[2]*R)*Math.cos(b[2]*R)*Math.sin((b[1]-a[1])*R/2)**2;return 12742*Math.asin(Math.sqrt(q))};
+function poly(x,y){let c=false;for(let i=0,j=IN.length-1;i<IN.length;j=i++){const a=IN[i],b=IN[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+// land mask at 1/8 degree, built once, so the per-frame dot loop is a lookup
+const MX=67,MY=6,MS=.125,MC=256,MR=264,MASK=new Uint8Array(MC*MR);
+for(let r=0;r<MR;r++)for(let c=0;c<MC;c++)MASK[r*MC+c]=poly(MX+(c+.5)*MS,MY+(r+.5)*MS);
+const inside=(x,y)=>{const c=Math.floor((x-MX)/MS),r=Math.floor((y-MY)/MS);return c>=0&&c<MC&&r>=0&&r<MR&&MASK[r*MC+c]===1};
+// each leg as a gently curved polyline in lon/lat
+const N=40, LEG=ST.slice(1).map((b,i)=>{const a=ST[i],dx=b[1]-a[1],dy=b[2]-a[2],s=i%2?-.16:.16,mx=(a[1]+b[1])/2-dy*s,my=(a[2]+b[2])/2+dx*s,p=[];
+  for(let k=0;k<=N;k++){const t=k/N,u=1-t;p.push([u*u*a[1]+2*u*t*mx+t*t*b[1],u*u*a[2]+2*u*t*my+t*t*b[2]])}return p});
+const DIST=ST.slice(1).map((b,i)=>km(ST[i],b)), fmt=n=>Math.round(n).toLocaleString('en-IN');
+document.querySelectorAll('[data-leg]').forEach(e=>e.textContent=fmt(DIST[+e.dataset.leg]));
+document.querySelectorAll('[data-total]').forEach(e=>e.textContent=fmt(DIST.reduce((a,b)=>a+b)));
+document.querySelectorAll('[data-home]').forEach(e=>e.textContent=fmt(km(ST[0],ST[5])));
+
+// ---- drawing --------------------------------------------------------------
+const cv=document.getElementById('map'), g=cv.getContext('2d'), css=getComputedStyle(document.documentElement);
+const C={paper:css.getPropertyValue('--paper').trim(),ink:css.getPropertyValue('--ink').trim(),route:css.getPropertyValue('--route').trim(),mute:css.getPropertyValue('--mute').trim()};
+const still=matchMedia('(prefers-reduced-motion:reduce)'), small=matchMedia('(max-width:860px)');
+let W=0,H=0,p=0,target=0,raf=0;
+
+function draw(){
+  const P=still.matches?Math.round(p):p, i=cl(Math.floor(P),0,CAM.length-2), t=ss(cl(P-i,0,1)), A=CAM[i], B=CAM[i+1];
+  const lon=A[0]+(B[0]-A[0])*t, lat=A[1]+(B[1]-A[1])*t, ls=A[2]*(B[2]/A[2])**t, as=A[3]*(B[3]/A[3])**t;
+  const c=Math.cos(lat*R), k=Math.min(W/(ls*c),H/as)*.94, X=x=>W/2+(x-lon)*c*k, Y=y=>H/2-(y-lat)*k;
+  g.clearRect(0,0,W,H);
+
+  // land: dot grid that refines as the camera zooms in
+  const z=Math.log2(k*.5/10), n=Math.floor(z), f=z-n, step=.5/2**(n+1);
+  const x0=Math.ceil((lon-W/2/(c*k))/step), x1=Math.floor((lon+W/2/(c*k))/step), y0=Math.ceil((lat-H/2/k)/step), y1=Math.floor((lat+H/2/k)/step);
+  for(const pass of [0,1]){
+    g.beginPath();
+    for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++){
+      if((a%2===0&&b%2===0)!==!pass) continue;
+      const x=a*step,y=b*step; if(!inside(x,y)) continue;
+      g.moveTo(X(x)+1.5,Y(y)); g.arc(X(x),Y(y),1.5,0,7);
+    }
+    g.globalAlpha=pass?f*.3:.3; g.fillStyle=C.ink; g.fill();
+  }
+  g.globalAlpha=1;
+
+  // route: whole path faint, travelled part solid
+  const tp=cl(P-1,0,ST.length-1), full=Math.floor(tp), frac=tp>=ST.length-1?0:ss(cl((tp-full-.1)/.8,0,1));
+  const line=(pts,m)=>{g.beginPath();pts.slice(0,m).forEach(([x,y],j)=>j?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()};
+  g.lineJoin=g.lineCap='round'; g.strokeStyle=C.route;
+  g.globalAlpha=.6; g.lineWidth=1.5; g.setLineDash([2,6]); LEG.forEach(l=>line(l,N+1)); g.setLineDash([]);
+  g.globalAlpha=1; g.lineWidth=3.5;
+  LEG.forEach((l,j)=>{if(j<full)line(l,N+1);else if(j===full&&frac>0)line(l,Math.round(frac*N)+1)});
+  // remote link: Lucknow desk to the Bangalore team
+  const rl=cl(P-5.6,0,1);
+  if(rl>0){g.globalAlpha=rl*.8;g.strokeStyle=C.ink;g.lineWidth=1.5;g.setLineDash([1,7]);g.beginPath();g.moveTo(X(ST[5][1]),Y(ST[5][2]));g.lineTo(X(ST[3][1]),Y(ST[3][2]));g.stroke();g.setLineDash([]);g.globalAlpha=1}
+
+  // labels: skip any that would sit on top of one already placed
+  const placed=[], font=(w,s)=>g.font=w+' '+s+'px Mukta, system-ui, sans-serif';
+  const label=(txt,x,y,side,col)=>{
+    if(placed.some(q=>q[2]===side&&Math.abs(q[0]-x)<40&&Math.abs(q[1]-y)<13)) return;
+    placed.push([x,y,side]); g.textAlign=side<0?'right':'left'; g.textBaseline='middle';
+    g.lineWidth=5; g.strokeStyle=C.paper; g.strokeText(txt,x+side*12,y); g.fillStyle=col; g.fillText(txt,x+side*12,y);
+  };
+  const cur=cl(Math.round(tp),0,ST.length-1), order=ST.map((s,j)=>j).sort((a,b)=>(b===cur)-(a===cur));
+  ST.forEach((s,j)=>{const x=X(s[1]),y=Y(s[2]),seen=P>=1&&(j<=full||(j===full+1&&frac>=1));
+    g.beginPath();g.arc(x,y,5.5,0,7);g.fillStyle=seen?C.route:C.paper;g.fill();g.lineWidth=2;g.strokeStyle=seen?C.paper:C.ink;g.stroke();
+    if(P>=1&&j===cur){g.beginPath();g.arc(x,y,11,0,7);g.lineWidth=1.5;g.strokeStyle=C.route;g.stroke()}});
+  order.forEach(j=>{const s=ST[j];font(j===cur&&P>=1?800:600,j===cur&&P>=1?16:14);label(s[0],X(s[1]),Y(s[2]),s[3],C.ink)});
+  font(500,12); REF.forEach(r=>{const x=X(r[1]),y=Y(r[2]);if(placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<34))return;
+    g.beginPath();g.arc(x,y,2.5,0,7);g.strokeStyle=C.mute;g.lineWidth=1;g.stroke();label(r[0],x,y,r[3],C.mute)});
+  // traveller
+  if(frac>0&&frac<1){const q=LEG[full][Math.round(frac*N)];g.beginPath();g.arc(X(q[0]),Y(q[1]),6,0,7);g.fillStyle=C.ink;g.fill();g.lineWidth=2.5;g.strokeStyle=C.paper;g.stroke()}
+
+  // odometer
+  const d=DIST.slice(0,full).reduce((a,b)=>a+b,0)+(DIST[full]||0)*frac;
+  document.getElementById('km').textContent=fmt(d);
+  document.getElementById('leg').textContent=P<.5?'Six stops ahead':frac>0&&frac<1?ST[full][0]+' → '+ST[full+1][0]:'Stop '+(cur+1)+' of 6 · '+ST[cur][0];
+}
+
+// ---- scroll → progress ----------------------------------------------------
+const CH=[...document.querySelectorAll('.ch')];
+function measure(){
+  const y=innerHeight*(small.matches?.74:.5), m=CH.map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2});
+  let i=0; while(i<m.length-2&&m[i+1]<y) i++;
+  target=cl(i+(y-m[i])/(m[i+1]-m[i]),0,CH.length-1);
+  const on=Math.round(target); CH.forEach((e,j)=>e.classList.toggle('on',j===on));
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  raf=0; p=still.matches?target:p+(target-p)*.14;
+  if(Math.abs(target-p)<.0005) p=target; else raf=requestAnimationFrame(tick);
+  draw();
+}
+function size(){
+  const r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2);
+  W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; g.setTransform(d,0,0,d,0,0); measure(); draw();
+}
+addEventListener('scroll',measure,{passive:true}); addEventListener('resize',size);
+if(document.fonts) document.fonts.ready.then(draw);
+size();
+</script>
+</body>
+</html>
