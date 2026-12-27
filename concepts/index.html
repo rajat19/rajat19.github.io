@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design concepts — rajat19.github.io revamp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f2f0;color:#161616;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:clamp(32px,6vw,72px) 24px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+main>p{color:#5c5c5c;max-width:44em;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid #d9d9d6;border-radius:12px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.1);outline:none}
+.poster{height:190px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.a{background:#0a0c10 radial-gradient(circle at 1px 1px,#1b222c 1px,transparent 0) 0 0/22px 22px;color:#e8eaed;font:600 1.7rem/1.05 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.03em}
+.a small{display:block;font-size:.72rem;font-weight:400;color:#ff5c39;letter-spacing:0;margin-bottom:8px}
+.b{background:#f5f3ee;color:#131311;font:italic 300 3.4rem/.85 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.04em;border-bottom:1px solid #131311}
+.b span{font-style:normal;font-weight:400;display:block}
+.c{background:#efe7d6;color:#1c2541;align-items:flex-start}
+.c span{background:#f6c915;color:#111;border:3px solid #111;border-radius:5px;padding:6px 18px;font-weight:800;font-size:1.3rem;letter-spacing:.07em;text-align:center;line-height:1.2}
+.body{padding:18px 20px 22px}
+.body b{display:block;font-size:1.15rem;margin-bottom:4px}
+.body span{color:#5c5c5c;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Three directions for rajat19.github.io</h1>
+  <p>Standalone mockups for <a href="https://github.com/rajat19/rajat19.github.io/issues/14">issue #14</a>. Each shows the hero and one fully designed section with real content. Plain HTML, CSS and JS; nothing here is wired into the site.</p>
+  <div class="grid">
+    <a class="card" href="topology/">
+      <div class="poster a"><small>GET /career</small>One long-running request.</div>
+      <div class="body"><b>A · Topology</b><span>The site as a running system. Hero is a live service graph of the career; experience is a tracing waterfall you can expand span by span.</span></div>
+    </a>
+    <a class="card" href="editorial/">
+      <div class="poster b"><span>Rajat</span>Srivastava</div>
+      <div class="body"><b>B · Editorial</b><span>A magazine. Oversized serif type, an asymmetric grid, scroll-driven reveals; three projects as case-study spreads and the other 21 as an index.</span></div>
+    </a>
+    <a class="card" href="journey/">
+      <div class="poster c"><span>कानपुर<br>KANPUR</span></div>
+      <div class="body"><b>C · Journey</b><span>A route across India. A dot map follows the scroll from Kanpur to Lucknow through six cities, each stop announced by a railway station board.</span></div>
+    </a>
+  </div>
+</main>
+</body>
+</html>
