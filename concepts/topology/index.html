@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c10">
 <title>Concept A · Topology — Rajat Srivastava</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,8 +40,8 @@ a{color:inherit}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center;min-height:calc(100vh - 44px);padding-block:48px}
 .kicker{font:13px/1.4 var(--mono);color:var(--hot);margin:0 0 20px;letter-spacing:.02em}
-h1{font-size:clamp(2.5rem,5.4vw,4.75rem);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0 0 24px;text-wrap:balance}
-h1 em{font-style:normal;color:var(--dim)}
+h1{font-size:clamp(2.4rem,4.7vw,4.1rem);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0 0 24px;text-wrap:balance}
+h1 em{display:block;font-style:normal;color:var(--dim)}
 .lede{font-size:clamp(1.05rem,1.4vw,1.25rem);color:var(--dim);max-width:34em;margin:0 0 32px}
 .lede b{color:var(--fg);font-weight:500}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 36px;padding:0;list-style:none;font:13px/1.3 var(--mono);color:var(--dim)}
@@ -194,11 +196,25 @@ a.ep:hover{background:#141a22}
 .resp pre{margin:0;padding:18px;font:13px/1.7 var(--mono);color:var(--dim);overflow-x:auto}
 .resp .k{color:var(--paytm)}.resp .v{color:var(--fg)}.resp .ok{color:var(--ok)}
 
+/* plain section names first, the metaphor as a second line */
+h2 em{display:block;font-style:normal;font-weight:400;font-size:.46em;line-height:1.3;letter-spacing:-.01em;color:var(--dim);margin-top:.5em}
+.readme h2 em{display:none}
+/* navigation: skip link, active section, mobile dock */
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--hot);color:#160702;font:500 13px/1 var(--mono);padding:12px 14px;border-radius:6px;text-decoration:none}
+.skip:focus{top:8px}
+.bar a.home{color:var(--fg);font-weight:500}
+.bar nav a[aria-current=true]{color:var(--hot)}
+.dock{display:none}
+
 footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
 
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;min-height:0;padding-block:40px 24px}
   .hide-s{display:none}
+  body{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  .dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;z-index:10;background:rgba(10,12,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .dock a{font:11px/1 var(--mono);color:var(--dim);text-decoration:none;text-align:center;padding:18px 0 17px;border-top:2px solid transparent;margin-top:-1px}
+  .dock a[aria-current=true]{color:var(--fg);border-top-color:var(--hot)}
   .row{grid-template-columns:minmax(0,1fr) auto;padding:0 14px}
   .axis .ticks{grid-column:1/-1}.axis .who,.axis .dur{display:none}
   .ticks span:nth-child(even){display:none}
@@ -232,20 +248,21 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <div class="bar"><div class="wrap">
-  <span><span class="dot"></span><b>rajat.srivastava</b></span>
+  <a class="home" href="#top"><span class="dot"></span>rajat.srivastava</a>
   <span class="hide-s">region <b>lucknow-in</b></span>
   <span>uptime <b id="uptime">9y 6m</b></span>
-  <nav><a href="#trace">/trace</a><a class="hide-s" href="#services">/services</a><a class="hide-s" href="#deps">/deps</a><a class="hide-s" href="#contact">/contact</a><a class="hide-s" href="#contact">resume.pdf ↓</a><a href="../">← concepts</a></nav>
+  <nav aria-label="Sections"><a class="hide-s" href="#experience">/experience</a><a class="hide-s" href="#projects">/projects</a><a class="hide-s" href="#skills">/skills</a><a class="hide-s" href="#contact">/contact</a><a class="hide-s" href="#resume">resume.pdf ↓</a><a href="../">← concepts</a></nav>
 </div></div>
 
-<main>
-<section class="hero wrap">
+<main id="main">
+<section class="hero wrap" id="top">
   <div>
     <p class="kicker">principal engineer @ atlassian · in prod since 2017</p>
-    <h1>Backends that hold <em>when millions show up.</em></h1>
-    <p class="lede">I'm <b>Rajat Srivastava</b>. Nine years of distributed systems: <b>Paytm</b>'s reward engine, <b>Myntra</b>'s storefront, <b>Indeed</b>'s job search for India. Now at <b>Atlassian</b>, predicting how a cloud migration will perform before it runs.</p>
+    <h1>Rajat Srivastava <em>builds backends that hold when millions show up.</em></h1>
+    <p class="lede">Nine years of distributed systems: <b>Paytm</b>'s reward engine, <b>Myntra</b>'s storefront, <b>Indeed</b>'s job search for India. Now at <b>Atlassian</b>, predicting how a cloud migration will perform before it runs.</p>
     <ul class="stats">
       <li><b>5</b>companies</li>
       <li><b>7</b>roles</li>
@@ -253,7 +270,7 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
       <li><b>5</b>awards</li>
     </ul>
     <div class="cta">
-      <a class="btn primary" href="#trace">Read the trace ↓</a>
+      <a class="btn primary" href="#experience">Experience ↓</a>
       <a class="btn" href="https://github.com/rajat19">github.com/rajat19</a>
     </div>
   </div>
@@ -263,13 +280,13 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
   </div>
 </section>
 
-<section class="wrap" id="readme">
+<section class="wrap" id="about">
   <div class="readme">
     <div class="tab">README.md</div>
     <div class="in">
       <img src="../assets/profile.jpg" alt="Illustrated portrait of Rajat in a hillside meadow, holding a white rabbit, with a pigeon on his shoulder" width="640" height="640">
       <div>
-        <h2># whoami</h2>
+        <h2>About</h2>
         <p>Backend engineer. Schooled in <b>Kanpur</b>, based in <b>Lucknow</b>. I started in 2017 on a price comparison engine, spent three years inside Paytm's rewards, then Myntra's storefront and Indeed's search for India.</p>
         <p>These days it is ML at Atlassian: predicting how a cloud migration will perform. Off the clock I ship small web apps (<b>24</b> so far) and keep a travel blog.</p>
       </div>
@@ -284,9 +301,9 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
   </div>
 </section>
 
-<section class="trace-sec" id="trace"><div class="wrap">
-  <p class="kicker">GET /career</p>
-  <h2>One long-running request.</h2>
+<section class="trace-sec" id="experience"><div class="wrap">
+  <p class="kicker">GET /experience</p>
+  <h2>Experience<em>One long-running request.</em></h2>
   <p class="meta">trace <b>2017-06 → now</b> · duration <b id="dur">9y 6m</b> · <b>5</b> services · <b>7</b> spans · most recent span first · <i class="mk"></i>award</p>
 
   <div class="trace">
@@ -416,9 +433,9 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
   </div>
 </div></section>
 
-<section class="sec" id="services"><div class="wrap">
-  <p class="kicker">GET /services</p>
-  <h2>Everything I've deployed.</h2>
+<section class="sec" id="projects"><div class="wrap">
+  <p class="kicker">GET /projects</p>
+  <h2>Projects<em>Everything I've deployed.</em></h2>
   <p class="meta"><b id="svc-n">24</b> registered · <b id="svc-live">19</b> live · namespaced by owner · three pinned</p>
 
   <div class="pins">
@@ -439,30 +456,31 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
   <p class="legend"><span><i class="st live"></i>live</span><span><i class="st source"></i>source only</span><span><i class="st"></i>archived</span></p>
 </div></section>
 
-<section class="sec" id="deps"><div class="wrap">
-  <p class="kicker">GET /deps</p>
-  <h2>Dependencies, by time in production.</h2>
-  <p class="meta">computed from the roles above: no self-rated percentages · side-project stack lives in <b>/services</b></p>
+<section class="sec" id="skills"><div class="wrap">
+  <p class="kicker">GET /skills</p>
+  <h2>Skills<em>By time in production.</em></h2>
+  <p class="meta">computed from the roles above · no self-rated percentages</p>
   <div class="panel" id="deplist"></div>
   <p class="legend">
     <span><i class="sq" style="--c:var(--smartprix)"></i>smartprix</span><span><i class="sq" style="--c:var(--paytm)"></i>paytm</span><span><i class="sq" style="--c:var(--myntra)"></i>myntra</span>
     <span><i class="sq" style="--c:var(--indeed)"></i>indeed</span><span><i class="sq" style="--c:var(--atlassian)"></i>atlassian</span>
   </p>
   <p class="also" id="also"></p>
+  <p class="also" id="side" style="margin-top:4px"></p>
 </div></section>
 
 <section class="sec" id="contact"><div class="wrap">
   <p class="kicker">GET /contact</p>
-  <h2>Five endpoints, one human.</h2>
-  <p class="meta">no form, no tracker · plain links</p>
+  <h2>Contact<em>Five endpoints, one human.</em></h2>
+  <p class="meta">plain links, no form</p>
   <div class="api">
     <div class="panel">
       <div class="ep"><span class="verb mail">MAIL</span><span><b>rajatsri94@gmail.com</b><small>Work, collaborations, questions about anything here</small></span>
         <span class="go"><button type="button" id="copy">copy</button><a href="mailto:rajatsri94@gmail.com">open</a></span></div>
-      <a class="ep" href="https://github.com/rajat19"><span class="verb">GET</span><span><b>github.com/rajat19</b><small>Source for most of /services</small></span><span class="go">↗</span></a>
+      <a class="ep" href="https://github.com/rajat19"><span class="verb">GET</span><span><b>github.com/rajat19</b><small>Source for most of the projects</small></span><span class="go">↗</span></a>
       <a class="ep" href="https://linkedin.com/in/rajatsriv19"><span class="verb">GET</span><span><b>linkedin.com/in/rajatsriv19</b><small>The same trace, in LinkedIn's words</small></span><span class="go">↗</span></a>
       <a class="ep" href="https://twitter.com/evilj0ker"><span class="verb">GET</span><span><b>twitter.com/evilj0ker</b><small>@evilj0ker</small></span><span class="go">↗</span></a>
-      <a class="ep" href="#contact"><span class="verb">GET</span><span><b>/resume.pdf</b><small>Résumé, PDF</small></span><span class="go">↓</span></a>
+      <a class="ep" id="resume" href="#resume"><span class="verb">GET</span><span><b>/resume.pdf</b><small>Résumé, PDF</small></span><span class="go">↓</span></a>
     </div>
     <div class="panel resp">
       <div class="tab">response</div>
@@ -481,6 +499,8 @@ content-type: application/json
   </div>
 </div></section>
 </main>
+
+<nav class="dock" aria-label="Sections"><a href="#top">home</a><a href="#experience">experience</a><a href="#projects">projects</a><a href="#skills">skills</a><a href="#contact">contact</a></nav>
 
 <footer class="wrap">Concept A · mockup only. Copy is a draft written from the repo data; project status dots are placeholders until a build-time link check exists.</footer>
 
@@ -572,7 +592,7 @@ const SVC=[
 ];
 const reg=document.getElementById('registry');
 reg.innerHTML=SVC.map(([o,n,d,k,st,live,src,t])=>
-  `<details class="svcrow" data-t="${t}"><summary><i class="st ${st}" title="${st}"></i><span class="nm"><span>${o}/</span>${n}</span><span class="ds">${d}</span><span class="sk">${k}</span><span class="ar">▸</span></summary>`+
+  `<details class="svcrow" id="svc-${n}" data-t="${t}"><summary><i class="st ${st}" role="img" aria-label="${st}" title="${st}"></i><span class="nm"><span>${o}/</span>${n}</span><span class="ds">${d}</span><span class="sk">${k}</span><span class="ar">▸</span></summary>`+
   `<div class="more"><p>${d}</p><ul class="tags" style="margin-bottom:14px">${k.split(' · ').map(x=>`<li>${x.toLowerCase()}</li>`).join('')}</ul>`+
   `<p class="lk">${live?`<a href="${live}">open ↗</a>`:''}${src?`<a href="${src}">source ↗</a>`:''}${!live&&!src?'<span style="color:var(--dim)">no public link</span>':''}</p></div></details>`).join('');
 document.getElementById('svc-n').textContent=SVC.length;
@@ -598,11 +618,21 @@ document.getElementById('deplist').innerHTML='<div class="dep h"><span>technolog
   top12.map(([t,d])=>`<div class="dep"><span>${t}</span><span class="bar"><i style="--w:${d.m/max}"></i></span><span class="yr">${ym(d.m)}</span>`+
   `<span class="at">${d.at.map(c=>`<i style="--c:var(--${c})" title="${c}"></i>`).join('')}</span><span class="last">${d.now?'now':2017+Math.floor((5+d.end-1)/12)}</span></div>`).join('');
 document.getElementById('also').textContent='also: '+deps.slice(12).map(d=>d[0]).join(' · ');
+// side projects are not roles, so they get their own line: stack by number of projects
+const side={}; SVC.filter(v=>!v[7].includes('work')).forEach(v=>v[3].split(' · ').forEach(k=>side[k]=(side[k]||0)+1));
+document.getElementById('side').textContent='in side projects: '+Object.entries(side).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([k,n])=>k.toLowerCase()+' ×'+n).join(' · ');
 
 // ---- /contact: copy email -----------------------------------------------------
 document.getElementById('copy').addEventListener('click',e=>{
   navigator.clipboard&&navigator.clipboard.writeText('rajatsri94@gmail.com').then(()=>{e.target.textContent='copied';setTimeout(()=>e.target.textContent='copy',1500)});
 });
+
+// ---- navigation: mark the section in view, open a row when linked to -----------
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+  document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['top','about','experience','projects','skills','contact'].forEach(id=>spy.observe(document.getElementById(id)));
+function openHash(){const t=location.hash.length>1&&document.getElementById(location.hash.slice(1)), d=t&&t.closest('details'); if(d) d.open=true}
+addEventListener('hashchange',openHash); openHash();
 </script>
 </body>
 </html>
