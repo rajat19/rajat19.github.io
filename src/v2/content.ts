@@ -106,9 +106,10 @@ export const companies = [...new Set(roles.map((r) => r.service))].reverse();
 // attached to whatever role or school covers the middle of that year.
 let awardCount = 0;
 for (const text of recognitions) {
-  const m = text.match(/^(.*?)\s*\(([^)]*)\)$/);
-  if (!m) continue;
-  const years = m[2].split(",").map((y) => +y).filter(Boolean).sort();
+  const open = text.lastIndexOf("(");
+  if (open < 0 || !text.endsWith(")")) continue;
+  const name = text.slice(0, open).trim();
+  const years = text.slice(open + 1, -1).split(",").map(Number).filter(Boolean).sort((x, y) => x - y);
   awardCount += years.length;
   const hosts = new Map<Span, number[]>();
   for (const year of years) {
@@ -117,10 +118,10 @@ for (const text of recognitions) {
     if (!host) continue;
     // a second award in the same year sits a little to the right of the first
     const taken = host.marks.filter((k) => Math.floor(k.at / 12) === year).length;
-    host.marks.push({ at: mid + taken * 3, title: `${m[1]}, ${year}` });
+    host.marks.push({ at: mid + taken * 3, title: `${name}, ${year}` });
     hosts.set(host, [...(hosts.get(host) ?? []), year]);
   }
-  hosts.forEach((ys, host) => host.awards.push(`${m[1]} · ${ys.join(", ")}`));
+  hosts.forEach((ys, host) => host.awards.push(`${name} · ${ys.join(", ")}`));
 }
 
 // ---- skills: time in production per technology --------------------------------
