@@ -86,11 +86,18 @@
 [data-skin=riso] .svc{color:var(--fg);background:var(--c);border:1.5px solid var(--fg);border-radius:999px;padding:1px 8px}
 [data-skin=riso] .pre .svc{background:none;border-style:dashed;color:var(--dim)}
 [data-skin=riso] .lane i{height:16px;border:1.5px solid var(--fg);border-radius:999px}
-[data-skin=riso] .live .lane i{background:var(--c);border-radius:999px}
-[data-skin=riso] .live .lane i::before{left:auto;right:-6px;top:-4px;height:22px;background:var(--fg);box-shadow:none}
+[data-skin=riso] .lane i:has(+.next){border-radius:999px 0 0 999px;border-right:0}
+[data-skin=riso] .lane .next{border-radius:0 999px 999px 0}
+[data-skin=riso] .live .lane i:last-of-type{background:var(--c);border-top-right-radius:999px;border-bottom-right-radius:999px}
+[data-skin=riso] .live .lane i:last-of-type::before{left:auto;right:-6px;top:-4px;height:22px;background:var(--fg);box-shadow:none}
 [data-skin=riso] .live .dur{font-weight:700}
 [data-skin=riso] .mk{background:var(--yellow);border-color:var(--fg)}
 [data-skin=riso] .sep{background:var(--bg);border-block:2.5px solid var(--fg);font-weight:700;color:var(--fg)}
+[data-skin=riso] .detail .stats li{border-width:1.5px}
+[data-skin=riso] .detail .stats b{font-size:1.9rem;text-shadow:2px 1px 0 color-mix(in oklab,var(--pink) 78%,transparent)}
+[data-skin=riso] .role{border-left-color:var(--fg)}
+[data-skin=riso] .role::before{border:1.5px solid var(--fg);left:-7.5px}
+[data-skin=riso] .role em{color:var(--fg);background:var(--yellow);border-color:var(--fg);font-weight:700}
 [data-skin=riso] .logs li.award::before{color:var(--fg);background:var(--yellow);border-radius:4px;text-align:center;align-self:start}
 
 /* registry and skills stay calm: no shadows per row, colour only as small keyed swatches */

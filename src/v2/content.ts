@@ -195,6 +195,56 @@ export const FILTERS: [id: string, label: string][] = [
   ["all", "all"], ["js", "js / ts"], ["py", "python"], ["java", "java"], ["php", "php"], ["ai", "ai"], ["org", "built for an org"],
 ];
 
+// ---- employers: the roles grouped per company, one trace row each ---------------
+export interface Figure { value: string; label: string }
+export interface Employer {
+  id: string;
+  place: string;
+  current: boolean;
+  /** First start to last end, "May 2022 → Dec 2026". */
+  label: string;
+  /** Months employed. A month two roles share is counted once. */
+  months: number;
+  /** Most recent first. */
+  roles: Span[];
+  marks: Mark[];
+  figures: Figure[];
+  shipped: Project[];
+}
+
+// Figures shown as tiles on an opened employer, by company id. A tile renders per entry, so
+// only real numbers go here; these two repeat the bullets in src/data/experience.ts.
+// The award count is not listed: it is added from the awards themselves.
+const FIGURES: Record<string, Figure[]> = {
+  indeed: [
+    { value: "7", label: "engineers led as Staff" },
+    { value: "5", label: "engineers led as Senior" },
+  ],
+};
+
+/** One entry per company, most recent first. */
+export const employers: Employer[] = [...companies].reverse().map((id) => {
+  const own = roles.filter((r) => r.service === id).sort((a, b) => b.start - a.start);
+  const first = own[own.length - 1];
+  const marks = own.flatMap((r) => r.marks).sort((a, b) => a.at - b.at);
+  let months = 0, counted = first.start;
+  for (const r of [...own].reverse()) {
+    months += Math.max(0, r.end - Math.max(r.start, counted));
+    counted = Math.max(counted, r.end);
+  }
+  return {
+    id,
+    place: first.place,
+    current: own[0].current,
+    label: `${first.label.split(" → ")[0]} → ${own[0].label.split(" → ")[1]}`,
+    months,
+    roles: own,
+    marks,
+    figures: [...(FIGURES[id] ?? []), ...(marks.length ? [{ value: String(marks.length), label: marks.length > 1 ? "awards" : "award" }] : [])],
+    shipped: projects.filter((p) => p.owner === id),
+  };
+});
+
 /** Side projects are not roles, so their stack is counted by number of projects. */
 const sideCount = new Map<string, number>();
 projects.filter((p) => !p.tags.includes("org")).forEach((p) => p.stack.forEach((s) => sideCount.set(s, (sideCount.get(s) ?? 0) + 1)));

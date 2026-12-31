@@ -1,14 +1,39 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { companies, duration, roles, schools, EPOCH, NOW, type Span } from "./content";
+import { companies, duration, employers, roles, schools, EPOCH, NOW, type Employer, type Span } from "./content";
 
 // The axis runs from the first role to at least six months past today, in whole years.
 const TOTAL = Math.ceil((NOW - EPOCH + 6) / 12) * 12;
 const FIRST_JAN = (12 - (EPOCH % 12)) % 12 || 12;
 const TICKS = Array.from({ length: Math.ceil((TOTAL - FIRST_JAN) / 12) }, (_, i) => FIRST_JAN + i * 12);
-// the newest role of each company carries the #span-<company> anchor the graph links to
-const ANCHORS = new Set(companies.map((c) => roles.find((r) => r.service === c)!.key));
 const stamp = (m: number) => `${Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}`;
 
+/** Opened employer: the facts on the left; figures, each role and the stack on the right. */
+function EmployerDetails({ e }: { e: Employer }) {
+  const many = e.roles.length > 1; // a single role is already named in the row, so it gets no heading
+  return (
+    <div className="detail">
+      <dl className="kv">
+        <dt>where</dt><dd>{e.place}</dd>
+        <dt>when</dt><dd>{e.label}</dd>
+        {e.marks.length > 0 && <><dt>awards</dt><dd>{e.marks.map((k) => <span key={k.title}><i className="mk" />{k.title}</span>)}</dd></>}
+        {e.shipped.length > 0 && <><dt>shipped</dt><dd>{e.shipped.map((p) => <a key={p.id} href={`#${p.id}`}>{p.owner}/{p.name}</a>)}</dd></>}
+      </dl>
+      <div>
+        {e.figures.length > 0 && <ul className="stats">{e.figures.map((f) => <li key={f.label}><b>{f.value}</b><span>{f.label}</span></li>)}</ul>}
+        {e.roles.map((r, i) => (
+          <section key={r.key} className={many ? "role" : undefined}>
+            {many && <h3>{r.operation}<span>{r.label} · {duration(r.end - r.start)}</span>{i < e.roles.length - 1 && <em>↑ promoted</em>}</h3>}
+            {r.description && <p>{r.description}</p>}
+            <ul className="logs">{r.logs.map((l) => <li key={l}>{l}</li>)}</ul>
+          </section>
+        ))}
+        <ul className="tags">{[...new Set(e.roles.flatMap((r) => r.tags))].map((t) => <li key={t}>{t}</li>)}</ul>
+      </div>
+    </div>
+  );
+}
+
+/** Opened education row. */
 function Details({ span }: { span: Span }) {
   return (
     <div className="detail"><div>
@@ -50,20 +75,27 @@ export function Trace() {
           <span className="dur">duration</span>
         </div>
 
-        {roles.map((r, i) => {
-          const start = r.start - EPOCH;
-          return (
-            <details key={r.key} id={ANCHORS.has(r.key) ? `span-${r.service}` : undefined} className={"span" + (r.current ? " live" : "")} open={i === 0}
-              style={{ "--c": `var(--${r.service}, var(--dim))`, "--s": start, "--d": r.current ? TOTAL - start : Math.max(1, r.end - r.start), "--i": i } as CSSProperties}>
-              <summary className="row">
-                <span className="who"><span className="svc">{r.service}</span><span className="op">{r.operation}</span></span>
-                <span className="lane"><i />{r.marks.map((k) => <b key={k.title} className="mk" style={{ "--m": k.at - EPOCH } as CSSProperties} title={k.title} />)}</span>
-                <span className="dur">{r.current ? "in flight" : duration(r.end - r.start)}</span>
-              </summary>
-              <Details span={r} />
-            </details>
-          );
-        })}
+        {employers.map((e, i) => (
+          <details key={e.id} id={`span-${e.id}`} className={"span" + (e.current ? " live" : "")} open={i === 0}
+            style={{ "--c": `var(--${e.id}, var(--dim))`, "--i": i } as CSSProperties}>
+            <summary className="row">
+              <span className="who"><span className="svc">{e.id}</span><span className="op">{e.roles[0].operation}</span></span>
+              <span className="lane">
+                {/* one segment per role, oldest first, each placed from its own start month */}
+                {[...e.roles].reverse().map((r, j, all) => {
+                  const start = r.start - EPOCH;
+                  return (
+                    <i key={r.key} className={(j < all.length - 1 ? "was" : "") + (j > 0 && r.start <= all[j - 1].end ? " next" : "") || undefined}
+                      style={{ "--s": start, "--d": r.current ? TOTAL - start : Math.max(1, r.end - r.start) } as CSSProperties} />
+                  );
+                })}
+                {e.marks.map((k) => <b key={k.title} className="mk" style={{ "--m": k.at - EPOCH } as CSSProperties} title={k.title} />)}
+              </span>
+              <span className="dur">{e.current ? "in flight" : duration(e.months)}{e.roles.length > 1 && <> <small>{e.roles.length} roles</small></>}</span>
+            </summary>
+            <EmployerDetails e={e} />
+          </details>
+        ))}
 
         <div className="sep">before the first request</div>
         {schools.map((s) => (
