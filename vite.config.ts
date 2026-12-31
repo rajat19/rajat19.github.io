@@ -15,11 +15,11 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: 'dist',
-    // two pages: the current site at / and the redesign at /v2/
+    // two pages: the site at / and the previous design at /v1/ (public/v2/ redirects old /v2/ links to /)
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, "index.html"),
-        v2: path.resolve(__dirname, "v2/index.html"),
+        v1: path.resolve(__dirname, "v1/index.html"),
       },
     },
   },

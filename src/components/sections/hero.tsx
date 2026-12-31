@@ -5,7 +5,7 @@ import resumePdf from "@/assets/pdf/RajatResume.pdf"
 import { socialLinks } from "@/data/contact"
 
 export function HeroSection() {
-  const displayText = "Staff Software Engineer"
+  const displayText = "Principal Engineer"
 
   return (
     <section className="min-h-screen flex items-center justify-center relative overflow-hidden">
