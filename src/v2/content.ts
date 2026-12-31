@@ -153,7 +153,10 @@ export interface Project {
   live?: string;
   source?: string;
   tags: string[];
+  /** Large screenshot, pinned projects only. */
   image?: string;
+  /** Screenshot shown when the row is opened. */
+  shot?: string;
 }
 
 const ORG_ALIAS: Record<string, string> = { "Dr. APJ Abdul Kalam Technical University": "aktu" };
@@ -163,6 +166,9 @@ function orgId(name: string) {
 }
 // ponytail: pinned projects and their screenshots are listed here by title; move to a
 // `pinned` field on the project once the content model has one.
+// ponytail: rows use the full-size PNGs the current site ships (up to 1600px for a 360px slot);
+// they load only when a row is opened. Generate smaller variants at build time if that weighs.
+const SHOTS = import.meta.glob<string>("/src/assets/projects/*.png", { eager: true, import: "default" });
 const PINNED: Record<string, string> = { Wanderer: wanderer, "Card Assist": cardAssist, "Dota Counter": dota };
 
 export const projects: Project[] = rawProjects.map((p) => {
@@ -181,6 +187,7 @@ export const projects: Project[] = rawProjects.map((p) => {
     source: repo && `https://github.com/${repo}`,
     tags: [...p.filters.map((f) => f.replace("web-", "")), ...(p.organization ? ["org"] : [])],
     image: PINNED[p.title],
+    shot: SHOTS[`/src/assets/projects/${p.image}.png`],
   };
 });
 

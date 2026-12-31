@@ -48,13 +48,16 @@ export function Projects() {
               <span className="ar">▸</span>
             </summary>
             <div className="more">
-              <p>{p.description}</p>
-              <ul className="tags" style={{ marginBottom: 14 }}>{p.stack.map((s) => <li key={s}>{s.toLowerCase()}</li>)}</ul>
-              <p className="lk">
-                {p.live && <a href={p.live}>open ↗</a>}
-                {p.source && <a href={p.source}>source ↗</a>}
-                {!p.live && !p.source && <span style={{ color: "var(--dim)" }}>no public link</span>}
-              </p>
+              <div>
+                <p>{p.description}</p>
+                <ul className="tags" style={{ marginBottom: 14 }}>{p.stack.map((s) => <li key={s}>{s.toLowerCase()}</li>)}</ul>
+                <p className="lk">
+                  {p.live && <a href={p.live}>open ↗</a>}
+                  {p.source && <a href={p.source}>source ↗</a>}
+                  {!p.live && !p.source && <span style={{ color: "var(--dim)" }}>no public link</span>}
+                </p>
+              </div>
+              {p.shot && <img src={p.shot} alt={`Screenshot of ${p.name}`} loading="lazy" />}
             </div>
           </details>
         ))}

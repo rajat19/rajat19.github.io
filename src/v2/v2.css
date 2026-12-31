@@ -152,7 +152,10 @@ h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;letter-spacing:-.03em;font
 .ds{font:14px/1.3 var(--sans);color:var(--dim)}
 .ar{color:var(--dim);transition:transform .15s}.svcrow[open] .ar{transform:rotate(90deg)}
 .svcrow[open] .ds{visibility:hidden}
-.more{padding:0 18px 20px 42px;max-width:74ch;font-size:15px}
+.more{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding:0 18px 20px 42px;font-size:15px}
+.more>div{max-width:62ch}
+/* shown at natural size, never upscaled: some screenshots are under 400px wide */
+.more img{display:block;max-width:360px;max-height:240px;width:auto;height:auto;border:1px solid var(--line2);border-radius:8px}
 .more p{margin:0 0 12px}
 .lk{display:flex;gap:18px;font:13px/1 var(--mono)}
 .lk a{color:var(--hot);text-decoration:none}.lk a:hover{text-decoration:underline}
@@ -221,7 +224,8 @@ footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
   .svcrow summary{grid-template-columns:8px minmax(0,1fr) 14px;gap:4px 12px;padding:10px 14px}
   .svcrow .ds{grid-column:2;grid-row:2;white-space:normal}.svcrow .sk{display:none}
   .svcrow[open] .ds{display:none}
-  .more{padding:0 14px 18px 34px}
+  .more{display:block;padding:0 14px 18px 34px}
+  .more img{max-width:100%;margin-top:14px}
   .chips output{margin-left:0;flex-basis:100%;margin-top:6px}
   .dep{grid-template-columns:96px minmax(0,1fr) 56px;gap:12px;padding:0 14px}
   .dep .at,.dep .last{display:none}
