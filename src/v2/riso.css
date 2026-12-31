@@ -1,0 +1,113 @@
+/* Riso: v2's light theme, a two-ink zine skin over the Topology styles in v2.css.
+   Same markup and data; this file only redefines tokens and restyles components.
+   Fluorescent inks are fills only and always carry an ink keyline; text uses ink, blue or the deep pink. */
+[data-skin=riso]{
+  color-scheme:light;
+  --bg:#f3eee3; --panel:#fffdf8; --line:#d8cfbd; --line2:#1f1b3a;
+  --fg:#1f1b3a; --dim:#4d4866; --hot:#c8197f; --ok:#007a43;
+  --pink:#ff48b0; --blue:#0068a8; --yellow:#ffe800;
+  /* employers keep their hue families, printed in riso inks (ink text on each is 4.8:1 or better) */
+  --smartprix:#ffe800; --paytm:#5ec8e5; --myntra:#ff48b0; --indeed:#9d7ad2; --atlassian:#ff6c2f;
+  --mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --sans:"Bricolage Grotesque",system-ui,sans-serif;
+  --misreg:3px 2px 0 color-mix(in oklab,var(--pink) 78%,transparent);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --hi:color-mix(in oklab,var(--yellow) 32%,transparent);
+}
+[data-skin=riso] body{background:radial-gradient(color-mix(in oklab,var(--pink) 20%,transparent) 1px,transparent 1.4px) 0 0/7px 7px,var(--bg)}
+[data-skin=riso] :focus-visible{outline:3px solid var(--blue)}
+
+/* status bar and dock (#root> keeps these off the skills table's .bar) */
+[data-skin=riso] #root>.bar{background:color-mix(in oklab,var(--bg) 94%,transparent);border-bottom:2.5px solid var(--fg);font-weight:700;font-size:11px}
+[data-skin=riso] #root>.bar .wrap,[data-skin=riso] #root>.bar nav{gap:14px}
+[data-skin=riso] .dot{border:1.5px solid var(--fg);animation:none}
+[data-skin=riso] .dock{background:var(--bg);border-top:2.5px solid var(--fg)}
+[data-skin=riso] .dock a{font-weight:700}
+[data-skin=riso] .dock a[aria-current=true]{background:var(--yellow);border-top-color:var(--fg)}
+[data-skin=riso] .skip{color:#fff}
+
+/* type: condensed poster headlines in blue, the pink plate a little off */
+[data-skin=riso] h1,[data-skin=riso] h2,[data-skin=riso] .stats b{font-family:var(--sans);font-weight:800;font-stretch:76%;letter-spacing:-.01em;color:var(--blue);text-shadow:var(--misreg)}
+[data-skin=riso] h1{font-size:clamp(3.6rem,8.2vw,7rem);line-height:.88}
+[data-skin=riso] h2{font-size:clamp(2.8rem,5.6vw,4.6rem);line-height:.9}
+[data-skin=riso] h1 em,[data-skin=riso] h2 em{font-stretch:100%;font-weight:600;letter-spacing:-.01em;color:var(--fg);text-shadow:none}
+[data-skin=riso] h1 em{font-size:.3em;line-height:1.15;margin-top:.7em}
+[data-skin=riso] h2 em{font-size:.34em}
+[data-skin=riso] .stats b{font-size:2.6rem;line-height:1}
+/* kickers are stickers: tilted, hand-placed */
+[data-skin=riso] .kicker{display:inline-block;font-size:12px;font-weight:700;color:var(--fg);background:var(--yellow);border:2px solid var(--fg);border-radius:8px;padding:4px 10px;box-shadow:3px 3px 0 var(--fg);rotate:-2deg}
+
+/* buttons you can press */
+[data-skin=riso] :is(.btn,.chips button,.ep button,.ep .go a){font-weight:700;color:var(--fg);background:var(--panel);border:2px solid var(--fg);border-radius:999px;box-shadow:3px 3px 0 var(--fg);
+  transition:translate .18s var(--spring),box-shadow .18s var(--spring)}
+[data-skin=riso] :is(.btn,.chips button,.ep button,.ep .go a):hover{translate:-1px -1px;box-shadow:4px 4px 0 var(--fg)}
+[data-skin=riso] :is(.btn,.chips button,.ep button):active{translate:2px 2px;box-shadow:1px 1px 0 var(--fg)}
+[data-skin=riso] :is(.btn.primary,.btn.primary:hover,.chips button[aria-pressed=true]){background:var(--blue);color:#fff;border-color:var(--fg)}
+[data-skin=riso] .chips{gap:10px}
+
+/* topology graph: employers as inked plates on a dashed track, a yellow halftone sun behind */
+[data-skin=riso] .hero>div:last-child{position:relative}
+[data-skin=riso] .hero>div:last-child::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(circle,var(--yellow) 36%,transparent 41%) 0 0/10px 10px;
+  -webkit-mask:radial-gradient(ellipse 46% 46% at 50% 50%,#000 30%,transparent 78%);mask:radial-gradient(ellipse 46% 46% at 50% 50%,#000 30%,transparent 78%)}
+[data-skin=riso] .topo{position:relative}
+[data-skin=riso] .topo .e{stroke:var(--fg);stroke-opacity:.35}
+[data-skin=riso] .topo .e.hot{stroke:var(--pink);stroke-opacity:1;stroke-width:2.4}
+[data-skin=riso] .topo .chain{stroke:var(--fg);stroke-width:2.5;stroke-dasharray:7 6}
+[data-skin=riso] .topo .sat circle{fill:var(--panel);stroke:var(--fg)}
+[data-skin=riso] .topo .sat.hot circle{fill:var(--pink)}
+[data-skin=riso] .topo .sat text{font-weight:700;stroke:var(--bg)}
+[data-skin=riso] .topo .co rect{fill:var(--c);stroke:var(--fg);stroke-width:2.5;rx:14px;filter:drop-shadow(3px 3px 0 var(--fg))}
+[data-skin=riso] .topo .co:is(:hover,:focus-visible) rect{fill:var(--c);filter:drop-shadow(5px 5px 0 var(--fg))}
+[data-skin=riso] .topo .co .n{font-weight:700}
+[data-skin=riso] .topo .co .y{fill:var(--fg)}
+[data-skin=riso] .topo .co .led{fill:var(--panel);stroke:var(--fg);stroke-width:1.5}
+[data-skin=riso] .topo .pulse{display:none}
+[data-skin=riso] .topo .pkt{fill:var(--pink);stroke:var(--fg);stroke-width:1.2}
+[data-skin=riso] .topo .pkt.s{fill:var(--blue);stroke:none}
+
+/* cards: thick ink border, the pink plate as an offset shadow */
+[data-skin=riso] :is(.trace,.readme,.panel,.pin){border:2.5px solid var(--fg);border-radius:22px;box-shadow:6px 6px 0 var(--pink)}
+[data-skin=riso] .pin{transition:translate .18s var(--spring),box-shadow .18s var(--spring)}
+[data-skin=riso] .pin:hover{border-color:var(--fg);transform:none;translate:-2px -2px;box-shadow:9px 9px 0 var(--pink)}
+[data-skin=riso] .pin .b{border-top:2.5px solid var(--fg)}
+[data-skin=riso] .tab{font-weight:700;color:var(--fg);border-bottom:2.5px solid var(--fg);background:radial-gradient(#ffffff66 1.1px,transparent 1.5px) 0 0/6px 6px,var(--pink)}
+[data-skin=riso] .tab::before,[data-skin=riso] .pin .tab::before{background:var(--yellow);border:1.5px solid var(--fg)}
+[data-skin=riso] .readme img{border:2.5px solid var(--fg);border-radius:16px;box-shadow:4px 4px 0 var(--fg);rotate:-2deg}
+[data-skin=riso] .tags li{border:1.5px dashed var(--fg);border-radius:999px;color:var(--fg);font-weight:700;padding:5px 9px}
+[data-skin=riso] .lk a{font-weight:700}
+[data-skin=riso] .more img{border:2px solid var(--fg);border-radius:14px;box-shadow:4px 4px 0 var(--fg)}
+
+/* trace: bars are ink fills with a keyline; row hover is a highlighter */
+[data-skin=riso] :is(.span,.svcrow,.dep,.ep):not(:last-child){border-bottom:1.5px dotted var(--dim)}
+[data-skin=riso] .who{font-size:12px;gap:8px}
+[data-skin=riso] .axis{border-bottom:2.5px solid var(--fg);font-weight:700;color:var(--fg)}
+[data-skin=riso] :is(.span summary,.svcrow summary,a.ep):hover{background:var(--hi)}
+[data-skin=riso] .svc{color:var(--fg);background:var(--c);border:1.5px solid var(--fg);border-radius:999px;padding:1px 8px}
+[data-skin=riso] .pre .svc{background:none;border-style:dashed;color:var(--dim)}
+[data-skin=riso] .lane i{height:16px;border:1.5px solid var(--fg);border-radius:999px}
+[data-skin=riso] .live .lane i{background:var(--c);border-radius:999px}
+[data-skin=riso] .live .lane i::before{left:auto;right:-6px;top:-4px;height:22px;background:var(--fg);box-shadow:none}
+[data-skin=riso] .live .dur{font-weight:700}
+[data-skin=riso] .mk{background:var(--yellow);border-color:var(--fg)}
+[data-skin=riso] .sep{background:var(--bg);border-block:2.5px solid var(--fg);font-weight:700;color:var(--fg)}
+[data-skin=riso] .logs li.award::before{color:var(--fg);background:var(--yellow);border-radius:4px;text-align:center;align-self:start}
+
+/* registry and skills stay calm: no shadows per row, colour only as small keyed swatches */
+[data-skin=riso] .st{border:1.5px solid var(--fg);background:var(--panel);width:10px;height:10px}
+[data-skin=riso] .st.source{background:var(--paytm)}
+[data-skin=riso] .st.live{background:#00a95c}
+[data-skin=riso] .dep .bar{background:var(--bg);border:1.5px solid var(--fg);height:10px;border-radius:999px;overflow:hidden}
+[data-skin=riso] .dep .bar i{background:var(--blue);border-radius:0}
+[data-skin=riso] .dep .at i,[data-skin=riso] .legend .sq{border:1.5px solid var(--fg);width:12px;height:12px}
+[data-skin=riso] .dep.h{color:var(--fg);font-weight:700;border-bottom:2.5px solid var(--fg)}
+
+/* contact */
+[data-skin=riso] .verb{color:var(--fg);background:var(--yellow);border:1.5px solid var(--fg);border-radius:6px;rotate:-3deg}
+[data-skin=riso] .verb.mail{background:var(--pink)}
+[data-skin=riso] .resp .k{color:var(--blue);font-weight:700}
+
+@media (max-width:860px){
+  [data-skin=riso] :is(.trace,.readme,.panel,.pin){box-shadow:4px 4px 0 var(--pink);border-radius:18px}
+  [data-skin=riso] .wrap{padding-inline:18px}
+}

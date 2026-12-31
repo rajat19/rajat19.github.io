@@ -138,6 +138,15 @@ export default function App() {
   const active = useActiveSection();
   useOpenLinkedRow();
   const day = new Date().getDate() - 1;
+  // the light theme is the Riso skin (riso.css); v2/index.html restores a saved choice before first paint
+  const [riso, setRiso] = useState(() => document.documentElement.dataset.skin === "riso");
+  const flip = () => {
+    const next = !riso;
+    document.documentElement.dataset.skin = next ? "riso" : "dark";
+    document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = next ? "#f3eee3" : "#0a0c10";
+    try { localStorage.setItem("skin", next ? "riso" : "dark"); } catch { /* storage blocked: the choice lasts for this visit */ }
+    setRiso(next);
+  };
 
   return (
     <>
@@ -149,6 +158,7 @@ export default function App() {
         <nav aria-label="Sections">
           {SECTIONS.map((id) => <a key={id} className="hide-s" href={`#${id}`} aria-current={active === id}>/{id}</a>)}
           <a className="hide-s" href={profile.resume}>resume.pdf ↓</a>
+          <button type="button" onClick={flip} aria-label={`Switch to the ${riso ? "dark" : "light"} theme`}>◐<span className="hide-s"> {riso ? "dark" : "light"}</span></button>
         </nav>
       </div></div>
 
