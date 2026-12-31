@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { FILTERS, projects } from "./content";
 
 const pinned = projects.filter((p) => p.image);
@@ -7,6 +8,17 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 export function Projects() {
   const [filter, setFilter] = useState("all");
   const shown = projects.filter((p) => filter === "all" || p.tags.includes(filter));
+  useEffect(() => {
+    // a link to a row the filter hides (Experience → shipped) clears the filter, so the row can be reached
+    const reveal = () => {
+      const row = document.getElementById(location.hash.slice(1));
+      if (!row?.hidden) return;
+      flushSync(() => setFilter("all"));
+      row.scrollIntoView();
+    };
+    addEventListener("hashchange", reveal);
+    return () => removeEventListener("hashchange", reveal);
+  }, []);
 
   return (
     <section className="sec" id="projects"><div className="wrap">
