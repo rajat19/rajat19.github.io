@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c10">
+<title>Concept A · Topology — Rajat Srivastava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10; --panel:#10141a; --line:#1e2530; --line2:#2d3745;
+  --fg:#e8eaed; --dim:#8b95a5; --hot:#ff5c39; --ok:#3ddc97;
+  --smartprix:#fbbf24; --paytm:#38bdf8; --myntra:#f472b6; --indeed:#a78bfa; --atlassian:#ff5c39;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --t:120; /* months on the trace axis: Jun 2017 → Jun 2027 */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px,#161c25 1px,transparent 0);background-size:28px 28px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+
+/* status bar */
+.bar{position:sticky;top:0;z-index:10;background:rgba(10,12,16,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  font:12px/1 var(--mono);color:var(--dim)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:44px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.bar b{color:var(--fg);font-weight:500}
+.bar nav{margin-left:auto;display:flex;gap:18px}
+.bar a{text-decoration:none}.bar a:hover{color:var(--fg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 2.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center;min-height:calc(100vh - 44px);padding-block:48px}
+.kicker{font:13px/1.4 var(--mono);color:var(--hot);margin:0 0 20px;letter-spacing:.02em}
+h1{font-size:clamp(2.4rem,4.7vw,4.1rem);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0 0 24px;text-wrap:balance}
+h1 em{display:block;font-style:normal;color:var(--dim)}
+.lede{font-size:clamp(1.05rem,1.4vw,1.25rem);color:var(--dim);max-width:34em;margin:0 0 32px}
+.lede b{color:var(--fg);font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 36px;padding:0;list-style:none;font:13px/1.3 var(--mono);color:var(--dim)}
+.stats b{display:block;font:600 1.75rem/1.1 var(--sans);letter-spacing:-.02em;color:var(--fg)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font:500 14px/1 var(--mono);padding:14px 18px;border-radius:8px;border:1px solid var(--line2);text-decoration:none;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--fg)}
+.btn.primary{background:var(--hot);border-color:var(--hot);color:#160702}
+.btn.primary:hover{background:#ff7657}
+
+/* topology svg */
+.topo{width:100%;height:auto;display:block;overflow:visible}
+.topo text{font-family:var(--mono);fill:var(--fg)}
+.topo .e{stroke:var(--line2);stroke-width:1;fill:none;transition:opacity .2s,stroke .2s}
+.topo .chain{stroke:#465264;stroke-width:1.5;stroke-dasharray:4 6;fill:none}
+.topo .sat circle{fill:var(--bg);stroke:var(--line2);stroke-width:1.5;transition:stroke .2s}
+.topo .sat text{font-size:13px;fill:var(--dim);transition:fill .2s;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.topo .sat,.topo .co{transition:opacity .2s}
+.topo .co rect{fill:var(--panel);stroke:var(--c);stroke-width:1.5}
+.topo .co .n{font-size:14px;font-weight:600}
+.topo .co .y{font-size:11px;fill:var(--dim)}
+.topo .co .led{fill:var(--c)}
+.topo .co:hover rect,.topo .co:focus-visible rect{fill:#161c25}
+.topo .pulse{fill:none;stroke:var(--hot);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ring 2.6s ease-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.25,1.6);opacity:0}}
+.topo .pkt{fill:var(--hot)}
+.topo .pkt.s{fill:var(--dim)}
+.topo.focus .sat:not(.hot),.topo.focus .co:not(.hot),.topo.focus .e:not(.hot){opacity:.18}
+.topo .e.hot{stroke:var(--fg)}.topo .sat.hot circle{stroke:var(--fg)}.topo .sat.hot text{fill:var(--fg)}
+.hint{font:12px/1.4 var(--mono);color:var(--dim);text-align:center;margin:8px 0 0}
+
+/* trace */
+.trace-sec,.sec{padding:96px 0 72px;border-top:1px solid var(--line);background:linear-gradient(var(--bg),var(--bg)) padding-box}
+h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 14px}
+.meta{font:13px/1.6 var(--mono);color:var(--dim);margin:0 0 40px}
+.meta b{color:var(--fg);font-weight:500}
+.trace{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:270px minmax(0,1fr) 76px;gap:0 16px;align-items:center;padding:0 18px}
+.axis{height:38px;border-bottom:1px solid var(--line);font:11px/1 var(--mono);color:var(--dim)}
+.ticks{position:relative;height:100%}
+.ticks span{position:absolute;top:13px;left:calc((7 + 12*var(--n))/var(--t)*100%);padding-left:5px}
+.span{border-bottom:1px solid var(--line)}
+.span:last-child{border-bottom:0}
+.span summary{list-style:none;cursor:pointer;min-height:58px;transition:background .15s}
+.span summary::-webkit-details-marker{display:none}
+.span summary:hover{background:#141a22}
+.who{display:flex;align-items:baseline;gap:10px;min-width:0;font:13px/1.3 var(--mono)}
+.who::before{content:"▸";color:var(--dim);transition:transform .15s;display:inline-block}
+.span[open] .who::before{transform:rotate(90deg)}
+.svc{color:var(--c);font-weight:600}
+.op{color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{position:relative;height:58px;display:flex;align-items:center;
+  background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 6.48% 0/10% 100%}
+.lane i{display:block;height:14px;border-radius:3px;background:var(--c);margin-left:calc(var(--s)/var(--t)*100%);width:calc(var(--d)/var(--t)*100%);min-width:6px;
+  transform-origin:left}
+.trace:not(.in) .lane i{transform:scaleX(0)}
+.trace.in .lane i{animation:grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*80ms)}
+@keyframes grow{from{transform:scaleX(0)}}
+.live .lane i{background:linear-gradient(90deg,var(--c) 30%,transparent);border-radius:3px 0 0 3px;position:relative}
+.live .lane i::before{content:"";position:absolute;left:0;top:-3px;width:2px;height:20px;background:var(--c);box-shadow:0 0 12px 2px var(--c);animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.dur{font:12px/1 var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
+.live .dur{color:var(--hot)}
+.detail{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 16px;padding:4px 18px 26px;font-size:15px}
+.detail>div{grid-column:2;max-width:62ch}
+.detail p{margin:0 0 12px;color:var(--fg)}
+.logs{margin:0 0 14px;padding:0;list-style:none;font:13px/1.65 var(--mono);color:var(--dim)}
+.logs li{display:grid;grid-template-columns:48px 1fr;gap:8px}
+.logs li::before{content:"info";color:var(--ok)}
+.logs li.award::before{content:"award";color:var(--smartprix)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font:12px/1 var(--mono)}
+.tags li{padding:6px 8px;border:1px solid var(--line2);border-radius:5px;color:var(--dim)}
+.period{font:12px/1 var(--mono);color:var(--dim);margin:0 0 10px!important}
+
+/* award markers + pre-2017 rows on the trace */
+.mk{position:absolute;left:calc(var(--m)/var(--t)*100%);top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--smartprix);border:1.5px solid var(--panel);transform:rotate(45deg)}
+.meta .mk{position:static;display:inline-block;margin:0 6px 0 0;vertical-align:baseline}
+.sep{padding:10px 18px;font:11px/1 var(--mono);color:var(--dim);border-bottom:1px solid var(--line);background:#0d1116;letter-spacing:.04em}
+.pre .lane{background:none;font:12px/1 var(--mono);color:var(--dim)}
+.pre .lane::before{content:"";width:28px;border-top:1px dashed var(--line2);margin-right:10px}
+.pre .svc{color:var(--dim)}
+
+/* readme */
+.readme{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin-bottom:96px}
+.tab{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);font:12px/1 var(--mono);color:var(--dim)}
+.tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.readme .in{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,300px);gap:32px;padding:28px;align-items:start}
+.readme img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line2)}
+.readme h2{font-size:1.6rem;margin:0 0 12px}
+.readme p{color:var(--dim);margin:0 0 12px;max-width:54ch}
+.readme p b{color:var(--fg);font-weight:500}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font:13px/1.5 var(--mono)}
+.kv dt{color:var(--hot)}.kv dd{margin:0;color:var(--fg)}
+
+/* services */
+.pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px}
+.pin{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;text-decoration:none;transition:border-color .15s,transform .15s}
+.pin:hover{border-color:#465264;transform:translateY(-3px)}
+.pin .tab{padding:10px 14px;font-size:11px}.pin .tab::before{background:var(--ok)}
+.pin img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.pin .b{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.pin b{font:600 14px/1.3 var(--mono)}.pin b span{color:var(--dim);font-weight:400}
+.pin p{font-size:14px;color:var(--dim);margin:6px 0 12px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;font:12px/1 var(--mono);color:var(--dim)}
+.chips button{font:12px/1 var(--mono);color:var(--dim);background:none;border:1px solid var(--line2);border-radius:99px;padding:8px 12px;cursor:pointer}
+.chips button:hover{color:var(--fg)}
+.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chips output{margin-left:auto}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.svcrow{border-bottom:1px solid var(--line)}.svcrow:last-child{border-bottom:0}
+.svcrow summary{display:grid;grid-template-columns:8px minmax(0,2.3fr) minmax(0,3.4fr) minmax(0,2.2fr) 14px;gap:16px;align-items:center;padding:0 18px;min-height:48px;cursor:pointer;list-style:none;font:13px/1.3 var(--mono)}
+.svcrow summary::-webkit-details-marker{display:none}
+.svcrow summary:hover{background:#141a22}
+.st{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.st.live{background:var(--ok)}.st.source{background:var(--paytm)}
+.nm,.ds,.sk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span,.sk{color:var(--dim)}
+.ds{font:14px/1.3 var(--sans);color:var(--dim)}
+.ar{color:var(--dim);transition:transform .15s}.svcrow[open] .ar{transform:rotate(90deg)}
+.svcrow[open] .ds{visibility:hidden}
+.more{padding:0 18px 20px 42px;max-width:74ch;font-size:15px}
+.more p{margin:0 0 12px}
+.lk{display:flex;gap:18px;font:13px/1 var(--mono)}
+.lk a{color:var(--hot);text-decoration:none}.lk a:hover{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0 0;font:12px/1 var(--mono);color:var(--dim)}
+.legend i{display:inline-block;margin-right:7px;vertical-align:middle}
+.legend .sq{width:9px;height:9px;border-radius:2px;background:var(--c)}
+
+/* deps */
+.dep{display:grid;grid-template-columns:130px minmax(0,1fr) 64px 110px 48px;gap:18px;align-items:center;padding:0 18px;height:42px;border-bottom:1px solid var(--line);font:13px/1 var(--mono)}
+.dep:last-child{border-bottom:0}
+.dep.h{height:36px;font-size:11px;color:var(--dim)}
+.dep .bar{height:6px;border-radius:3px;background:var(--line)}
+.dep .bar i{display:block;height:100%;width:calc(var(--w)*100%);border-radius:3px;background:var(--fg)}
+.dep .yr,.dep .last{color:var(--dim);text-align:right}
+.dep .at{display:flex;gap:5px}
+.dep .at i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.also{margin:16px 0 0;font:13px/1.7 var(--mono);color:var(--dim)}
+
+/* contact */
+.api{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.ep{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);text-decoration:none}
+.ep:last-child{border-bottom:0}
+a.ep:hover{background:#141a22}
+.verb{font:600 11px/1 var(--mono);padding:6px 0;text-align:center;border-radius:4px;background:rgba(61,220,151,.12);color:var(--ok)}
+.verb.mail{background:rgba(255,92,57,.14);color:var(--hot)}
+.ep b{display:block;font:500 14px/1.3 var(--mono);overflow-wrap:anywhere}
+.ep small{font:13px/1.4 var(--sans);color:var(--dim)}
+.ep .go{font:12px/1 var(--mono);color:var(--dim);display:flex;gap:8px}
+.ep button,.ep .go a{font:12px/1 var(--mono);color:var(--fg);background:none;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;cursor:pointer;text-decoration:none}
+.ep button:hover,.ep .go a:hover{border-color:var(--fg)}
+.resp pre{margin:0;padding:18px;font:13px/1.7 var(--mono);color:var(--dim);overflow-x:auto}
+.resp .k{color:var(--paytm)}.resp .v{color:var(--fg)}.resp .ok{color:var(--ok)}
+
+/* plain section names first, the metaphor as a second line */
+h2 em{display:block;font-style:normal;font-weight:400;font-size:.46em;line-height:1.3;letter-spacing:-.01em;color:var(--dim);margin-top:.5em}
+.readme h2 em{display:none}
+/* navigation: skip link, active section, mobile dock */
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--hot);color:#160702;font:500 13px/1 var(--mono);padding:12px 14px;border-radius:6px;text-decoration:none}
+.skip:focus{top:8px}
+.bar a.home{color:var(--fg);font-weight:500}
+.bar nav a[aria-current=true]{color:var(--hot)}
+.dock{display:none}
+
+footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;min-height:0;padding-block:40px 24px}
+  .hide-s{display:none}
+  body{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  .dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;z-index:10;background:rgba(10,12,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .dock a{font:11px/1 var(--mono);color:var(--dim);text-decoration:none;text-align:center;padding:18px 0 17px;border-top:2px solid transparent;margin-top:-1px}
+  .dock a[aria-current=true]{color:var(--fg);border-top-color:var(--hot)}
+  .row{grid-template-columns:minmax(0,1fr) auto;padding:0 14px}
+  .axis .ticks{grid-column:1/-1}.axis .who,.axis .dur{display:none}
+  .ticks span:nth-child(even){display:none}
+  .span summary{padding-top:12px;padding-bottom:6px}
+  .who{grid-column:1}.dur{grid-column:2;grid-row:1}
+  .lane{grid-column:1/-1;height:30px}
+  .op{white-space:normal}
+  .detail{display:block;padding:4px 14px 22px}
+  .trace-sec,.sec{padding-top:64px}
+  .readme{margin-bottom:64px}
+  .readme .in{grid-template-columns:1fr;gap:16px;padding:18px}
+  .readme img{width:96px}
+  .pins,.api{grid-template-columns:1fr}
+  .svcrow summary{grid-template-columns:8px minmax(0,1fr) 14px;gap:4px 12px;padding:10px 14px}
+  .svcrow .ds{grid-column:2;grid-row:2;white-space:normal}.svcrow .sk{display:none}
+  .svcrow[open] .ds{display:none}
+  .more{padding:0 14px 18px 34px}
+  .chips output{margin-left:0;flex-basis:100%;margin-top:6px}
+  .dep{grid-template-columns:96px minmax(0,1fr) 56px;gap:12px;padding:0 14px}
+  .dep .at,.dep .last{display:none}
+  .ep{grid-template-columns:44px minmax(0,1fr);padding:14px}
+  .ep .go{grid-column:2}
+  a.ep .go{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .topo .pkt,.topo .pulse{display:none}
+  .trace .lane i{transform:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="bar"><div class="wrap">
+  <a class="home" href="#top"><span class="dot"></span>rajat.srivastava</a>
+  <span class="hide-s">region <b>lucknow-in</b></span>
+  <span>uptime <b id="uptime">9y 6m</b></span>
+  <nav aria-label="Sections"><a class="hide-s" href="#experience">/experience</a><a class="hide-s" href="#projects">/projects</a><a class="hide-s" href="#skills">/skills</a><a class="hide-s" href="#contact">/contact</a><a class="hide-s" href="#resume">resume.pdf ↓</a><a href="../">← concepts</a></nav>
+</div></div>
+
+<main id="main">
+<section class="hero wrap" id="top">
+  <div>
+    <p class="kicker">principal engineer @ atlassian · in prod since 2017</p>
+    <h1>Rajat Srivastava <em>builds backends that hold when millions show up.</em></h1>
+    <p class="lede">Nine years of distributed systems: <b>Paytm</b>'s reward engine, <b>Myntra</b>'s storefront, <b>Indeed</b>'s job search for India. Now at <b>Atlassian</b>, predicting how a cloud migration will perform before it runs.</p>
+    <ul class="stats">
+      <li><b>5</b>companies</li>
+      <li><b>7</b>roles</li>
+      <li><b>24</b>projects shipped</li>
+      <li><b>5</b>awards</li>
+    </ul>
+    <div class="cta">
+      <a class="btn primary" href="#experience">Experience ↓</a>
+      <a class="btn" href="https://github.com/rajat19">github.com/rajat19</a>
+    </div>
+  </div>
+  <div>
+    <svg class="topo" id="topo" role="img" aria-label="Diagram of Rajat's career as a service topology: Smartprix, Paytm, Myntra, Indeed and Atlassian linked in sequence, each connected to the technologies used there."></svg>
+    <p class="hint hide-s">hover a service to see its dependencies · click to open its span</p>
+  </div>
+</section>
+
+<section class="wrap" id="about">
+  <div class="readme">
+    <div class="tab">README.md</div>
+    <div class="in">
+      <img src="../assets/profile.jpg" alt="Illustrated portrait of Rajat in a hillside meadow, holding a white rabbit, with a pigeon on his shoulder" width="640" height="640">
+      <div>
+        <h2>About</h2>
+        <p>Backend engineer. Schooled in <b>Kanpur</b>, based in <b>Lucknow</b>. I started in 2017 on a price comparison engine, spent three years inside Paytm's rewards, then Myntra's storefront and Indeed's search for India.</p>
+        <p>These days it is ML at Atlassian: predicting how a cloud migration will perform. Off the clock I ship small web apps (<b>24</b> so far) and keep a travel blog.</p>
+      </div>
+      <dl class="kv">
+        <dt>role</dt><dd>Principal Engineer @ Atlassian</dd>
+        <dt>location</dt><dd>Lucknow, India (IST)</dd>
+        <dt>since</dt><dd>2017-06</dd>
+        <dt>writes</dt><dd>Kotlin, Java, Go, TypeScript, Python</dd>
+        <dt>off_hours</dt><dd>travel, Dota 2, side projects</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="trace-sec" id="experience"><div class="wrap">
+  <p class="kicker">GET /experience</p>
+  <h2>Experience<em>One long-running request.</em></h2>
+  <p class="meta">trace <b>2017-06 → now</b> · duration <b id="dur">9y 6m</b> · <b>5</b> services · <b>7</b> spans · most recent span first · <i class="mk"></i>award</p>
+
+  <div class="trace">
+    <div class="row axis"><span class="who" style="visibility:hidden">service</span>
+      <div class="ticks" aria-hidden="true">
+        <span style="--n:0">2018</span><span style="--n:1">2019</span><span style="--n:2">2020</span><span style="--n:3">2021</span><span style="--n:4">2022</span>
+        <span style="--n:5">2023</span><span style="--n:6">2024</span><span style="--n:7">2025</span><span style="--n:8">2026</span><span style="--n:9">2027</span>
+      </div><span class="dur">duration</span></div>
+
+    <details class="span live" id="span-atlassian" open style="--c:var(--atlassian);--s:114;--d:6;--i:0">
+      <summary class="row"><span class="who"><span class="svc">atlassian</span><span class="op">Principal Engineer</span></span><span class="lane"><i></i></span><span class="dur">in flight</span></summary>
+      <div class="detail"><div>
+        <p class="period">Dec 2026 → present · Bangalore</p>
+        <p>Leading efforts to predict migration performance during cloud transition.</p>
+        <ul class="logs">
+          <li>Leading the post-migration incident investigation framework for Data Center → Cloud moves</li>
+          <li>Leading the performance prediction model for Jira and Confluence cloud transitions</li>
+        </ul>
+        <ul class="tags"><li>kotlin</li><li>spring boot</li><li>python</li><li>postgres</li><li>databricks</li><li>ml ops</li><li>automl</li><li>llm</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" id="span-indeed" style="--c:var(--indeed);--s:83;--d:31;--i:1">
+      <summary class="row"><span class="who"><span class="svc">indeed</span><span class="op">Staff Software Engineer</span></span><span class="lane"><i></i><b class="mk" style="--m:85" title="Indeed Hackathon runner-up, 2024"></b><b class="mk" style="--m:89" title="Indeed Fall Hackathon runner-up, 2024"></b><b class="mk" style="--m:101" title="Indeed Fall Hackathon runner-up, 2025"></b></span><span class="dur">2y 7m</span></summary>
+      <div class="detail"><div>
+        <p class="period">May 2024 → Dec 2026 · Hyderabad</p>
+        <p>Leading high-impact initiatives across cross-functional teams in the Employer Org.</p>
+        <ul class="logs">
+          <li>Led development of the recommendation system for Indeed Talent Scout</li>
+          <li>Led a team of 7 engineers, with technical direction across the project</li>
+          <li>Drove backlog grooming and sprint planning</li>
+          <li class="award">Indeed Hackathon runner-up 2024; Fall Hackathon runner-up 2024 and 2025</li>
+        </ul>
+        <ul class="tags"><li>java</li><li>spring boot</li><li>python</li><li>react</li><li>mongodb</li><li>llm</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" style="--c:var(--indeed);--s:59;--d:24;--i:2">
+      <summary class="row"><span class="who"><span class="svc">indeed</span><span class="op">Senior Software Engineer</span></span><span class="lane"><i></i></span><span class="dur">2y</span></summary>
+      <div class="detail"><div>
+        <p class="period">May 2022 → Apr 2024 · Hyderabad</p>
+        <p>International business unit, building for the Indian market.</p>
+        <ul class="logs">
+          <li>Designed and built Indian-language detection and indexing for jobs, using n-gram probabilistic models</li>
+          <li>Mentored and led 5 engineers across Java, React, Kafka and Python projects</li>
+          <li>Spearheaded engineering-excellence work on code quality and system efficiency</li>
+        </ul>
+        <ul class="tags"><li>java</li><li>spring boot</li><li>react</li><li>mongodb</li><li>kafka</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" id="span-myntra" style="--c:var(--myntra);--s:50;--d:9;--i:3">
+      <summary class="row"><span class="who"><span class="svc">myntra</span><span class="op">Senior Software Engineer</span></span><span class="lane"><i></i></span><span class="dur">9m</span></summary>
+      <div class="detail"><div>
+        <p class="period">Aug 2021 → Apr 2022 · Bangalore</p>
+        <p>Storefront team: the service that takes all of Myntra's traffic.</p>
+        <ul class="logs">
+          <li>Optimised storefront performance under millions of concurrent users</li>
+          <li>Caching strategies that cut page load times</li>
+          <li>Improved product discovery and recommendations</li>
+        </ul>
+        <ul class="tags"><li>golang</li><li>redis</li><li>postgres</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" id="span-paytm" style="--c:var(--paytm);--s:42;--d:8;--i:4">
+      <summary class="row"><span class="who"><span class="svc">paytm</span><span class="op">Senior Software Engineer</span></span><span class="lane"><i></i></span><span class="dur">8m</span></summary>
+      <div class="detail"><div>
+        <p class="period">Dec 2020 → Jul 2021 · Noida</p>
+        <p>Multi-tiered rewards team.</p>
+        <ul class="logs">
+          <li>Designed and implemented reward distribution systems</li>
+          <li>Built cashback and scratch card features</li>
+        </ul>
+        <ul class="tags"><li>node.js</li><li>java</li><li>mysql</li><li>mongodb</li><li>cassandra</li><li>redis</li><li>kafka</li><li>storm</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" style="--c:var(--paytm);--s:14;--d:28;--i:5">
+      <summary class="row"><span class="who"><span class="svc">paytm</span><span class="op">Software Engineer</span></span><span class="lane"><i></i><b class="mk" style="--m:25" title="Paytm Rockstar award, 2019"></b><b class="mk" style="--m:37" title="Paytm Rockstar award, 2020"></b></span><span class="dur">2y 4m</span></summary>
+      <div class="detail"><div>
+        <p class="period">Aug 2018 → Dec 2020 · Noida</p>
+        <p>Multi-tiered rewards team.</p>
+        <ul class="logs">
+          <li>Developed the core reward engine handling millions of transactions</li>
+          <li>Implemented fraud detection for reward systems</li>
+          <li>Contributed to system architecture decisions</li>
+          <li class="award">Paytm Rockstar award, 2019 and 2020</li>
+        </ul>
+        <ul class="tags"><li>node.js</li><li>java</li><li>mysql</li><li>kafka</li><li>storm</li></ul>
+      </div></div>
+    </details>
+
+    <details class="span" id="span-smartprix" style="--c:var(--smartprix);--s:0;--d:14;--i:6">
+      <summary class="row"><span class="who"><span class="svc">smartprix</span><span class="op">Software Developer</span></span><span class="lane"><i></i></span><span class="dur">1y 2m</span></summary>
+      <div class="detail"><div>
+        <p class="period">Jun 2017 → Aug 2018 · Noida</p>
+        <p>First job: Node.js, Vue and whatever was new that month.</p>
+        <ul class="logs">
+          <li>Built the price comparison engine for consumer electronics</li>
+          <li>Developed the Smartprix mobile app</li>
+          <li>Implemented real-time price tracking</li>
+        </ul>
+        <ul class="tags"><li>node.js</li><li>marko</li><li>vue</li><li>php</li><li>postgres</li></ul>
+      </div></div>
+    </details>
+    <div class="sep">before the first request</div>
+    <details class="span pre" style="--c:var(--dim)">
+      <summary class="row"><span class="who"><span class="svc">akgec</span><span class="op">B.Tech, Computer Science</span></span><span class="lane">Aug 2013 → Jun 2017</span><span class="dur">3y 10m</span></summary>
+      <div class="detail"><div>
+        <p class="period">Ajay Kumar Garg Engineering College · Ghaziabad</p>
+        <ul class="logs">
+          <li>Aggregate 80.72%</li>
+          <li>Research analyst at the college's Open Source R&amp;D Center</li>
+          <li>College and inter-college projects, including the faculty timetable system</li>
+          <li class="award">Letter of Appreciation from the Governor of UP, 2016</li>
+        </ul>
+      </div></div>
+    </details>
+    <details class="span pre" style="--c:var(--dim)">
+      <summary class="row"><span class="who"><span class="svc">dr-vsec</span><span class="op">Schooling</span></span><span class="lane">Apr 1999 → May 2012</span><span class="dur">13y</span></summary>
+      <div class="detail"><div>
+        <p class="period">Dr. VSEC · Kanpur</p>
+        <ul class="logs"><li>ICSE (10th) 89.71%</li><li>ISC (12th) 89.67%</li></ul>
+      </div></div>
+    </details>
+  </div>
+</div></section>
+
+<section class="sec" id="projects"><div class="wrap">
+  <p class="kicker">GET /projects</p>
+  <h2>Projects<em>Everything I've deployed.</em></h2>
+  <p class="meta"><b id="svc-n">24</b> registered · <b id="svc-live">19</b> live · namespaced by owner · three pinned</p>
+
+  <div class="pins">
+    <a class="pin" href="https://rajat19.github.io/travel/"><div class="tab">rajat19.github.io/travel</div><img src="../assets/travel.jpg" alt="Wanderer: a world map coloured by temperature, with a month picker" loading="lazy">
+      <div class="b"><b><span>rajat19/</span>wanderer</b><p>Where to go and when: best places, temperature and rainfall by country and month.</p><ul class="tags"><li>typescript</li><li>react</li><li>firebase</li></ul></div></a>
+    <a class="pin" href="https://rajat19.github.io/card-assist/"><div class="tab">rajat19.github.io/card-assist</div><img src="../assets/card-assist.jpg" alt="Card Assist: a grid of credit cards with fees and reward rates" loading="lazy">
+      <div class="b"><b><span>rajat19/</span>card-assist</b><p>Compares credit cards and finds the best one for how you spend. Search backed by Gemini.</p><ul class="tags"><li>typescript</li><li>react</li><li>gemini</li></ul></div></a>
+    <a class="pin" href="https://rajat19.github.io/dota/"><div class="tab">rajat19.github.io/dota</div><img src="../assets/dota.jpg" alt="Dota Counter: dark landing page titled Master the Art of Counter Picking" loading="lazy">
+      <div class="b"><b><span>rajat19/</span>dota-counter</b><p>Counter heroes and items for any Dota 2 line-up, and a team builder.</p><ul class="tags"><li>typescript</li><li>react</li><li>tailwind</li></ul></div></a>
+  </div>
+
+  <div class="chips" id="chips">
+    <button aria-pressed="true" data-f="all">all</button><button aria-pressed="false" data-f="js">js / ts</button><button aria-pressed="false" data-f="py">python</button>
+    <button aria-pressed="false" data-f="java">java</button><button aria-pressed="false" data-f="php">php</button><button aria-pressed="false" data-f="ai">ai</button><button aria-pressed="false" data-f="work">built for an org</button>
+    <output id="svc-count">24 of 24</output>
+  </div>
+  <div class="panel" id="registry"></div>
+  <p class="legend"><span><i class="st live"></i>live</span><span><i class="st source"></i>source only</span><span><i class="st"></i>archived</span></p>
+</div></section>
+
+<section class="sec" id="skills"><div class="wrap">
+  <p class="kicker">GET /skills</p>
+  <h2>Skills<em>By time in production.</em></h2>
+  <p class="meta">computed from the roles above · no self-rated percentages</p>
+  <div class="panel" id="deplist"></div>
+  <p class="legend">
+    <span><i class="sq" style="--c:var(--smartprix)"></i>smartprix</span><span><i class="sq" style="--c:var(--paytm)"></i>paytm</span><span><i class="sq" style="--c:var(--myntra)"></i>myntra</span>
+    <span><i class="sq" style="--c:var(--indeed)"></i>indeed</span><span><i class="sq" style="--c:var(--atlassian)"></i>atlassian</span>
+  </p>
+  <p class="also" id="also"></p>
+  <p class="also" id="side" style="margin-top:4px"></p>
+</div></section>
+
+<section class="sec" id="contact"><div class="wrap">
+  <p class="kicker">GET /contact</p>
+  <h2>Contact<em>Five endpoints, one human.</em></h2>
+  <p class="meta">plain links, no form</p>
+  <div class="api">
+    <div class="panel">
+      <div class="ep"><span class="verb mail">MAIL</span><span><b>rajatsri94@gmail.com</b><small>Work, collaborations, questions about anything here</small></span>
+        <span class="go"><button type="button" id="copy">copy</button><a href="mailto:rajatsri94@gmail.com">open</a></span></div>
+      <a class="ep" href="https://github.com/rajat19"><span class="verb">GET</span><span><b>github.com/rajat19</b><small>Source for most of the projects</small></span><span class="go">↗</span></a>
+      <a class="ep" href="https://linkedin.com/in/rajatsriv19"><span class="verb">GET</span><span><b>linkedin.com/in/rajatsriv19</b><small>The same trace, in LinkedIn's words</small></span><span class="go">↗</span></a>
+      <a class="ep" href="https://twitter.com/evilj0ker"><span class="verb">GET</span><span><b>twitter.com/evilj0ker</b><small>@evilj0ker</small></span><span class="go">↗</span></a>
+      <a class="ep" id="resume" href="#resume"><span class="verb">GET</span><span><b>/resume.pdf</b><small>Résumé, PDF</small></span><span class="go">↓</span></a>
+    </div>
+    <div class="panel resp">
+      <div class="tab">response</div>
+<pre><span class="ok">HTTP/1.1 200 OK</span>
+content-type: application/json
+
+{
+  <span class="k">"name"</span>: <span class="v">"Rajat Srivastava"</span>,
+  <span class="k">"role"</span>: <span class="v">"Principal Engineer"</span>,
+  <span class="k">"org"</span>: <span class="v">"Atlassian"</span>,
+  <span class="k">"location"</span>: <span class="v">"Lucknow, India"</span>,
+  <span class="k">"timezone"</span>: <span class="v">"UTC+05:30"</span>,
+  <span class="k">"uptime"</span>: <span class="v">"<span id="up2">9y 6m</span>"</span>
+}</pre>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<nav class="dock" aria-label="Sections"><a href="#top">home</a><a href="#experience">experience</a><a href="#projects">projects</a><a href="#skills">skills</a><a href="#contact">contact</a></nav>
+
+<footer class="wrap">Concept A · mockup only. Copy is a draft written from the repo data; project status dots are placeholders until a build-time link check exists.</footer>
+
+<script>
+// uptime since first day in production
+(function(){
+  const start=new Date(2017,5,1), now=new Date();
+  let m=(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth(), d=now.getDate()-1;
+  const txt=Math.floor(m/12)+'y '+(m%12)+'m';
+  document.getElementById('uptime').textContent=txt+' '+d+'d';
+  document.getElementById('dur').textContent=txt;
+  document.getElementById('up2').textContent=txt;
+  window.NOW=m;
+})();
+
+// topology: [id, years, desktop xy, mobile xy]
+const CO=[['smartprix','2017–18',[95,505],[100,470]],['paytm','2018–21',[210,400],[255,372]],['myntra','2021–22',[325,295],[100,274]],
+          ['indeed','2022–26',[440,190],[255,176]],['atlassian','now',[535,80],[140,70]]];
+// satellites: [label, xy, companies] (desktop only)
+const SAT=[['node.js',[55,395],['smartprix','paytm']],['kafka',[95,275],['paytm','indeed']],['java',[225,175],['paytm','indeed']],
+           ['mongodb',[310,85],['paytm','indeed']],['llm',[415,45],['indeed','atlassian']],['storm',[250,520],['paytm']],
+           ['cassandra',[345,470],['paytm']],['redis',[410,385],['paytm','myntra']],['go',[480,315],['myntra']],
+           ['postgres',[565,250],['smartprix','myntra','atlassian']],['kotlin',[590,165],['atlassian']]];
+const svg=document.getElementById('topo'), wide=matchMedia('(min-width:861px)'), NS='http://www.w3.org/2000/svg';
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+function draw(){
+  const w=wide.matches, P={};
+  svg.innerHTML=''; svg.setAttribute('viewBox',w?'20 15 630 540':'0 0 360 520');
+  CO.forEach(c=>P[c[0]]=w?c[2]:c[3]);
+  if(w) SAT.forEach(([n,[x,y],cs],i)=>cs.forEach((c,j)=>{
+    const d=`M${x},${y} L${P[c]}`;
+    el('path',{class:'e',d,'data-of':c});
+    const k=el('circle',{class:'pkt s',r:2});
+    el('animateMotion',{dur:(5+i%3)+'s',begin:-(i*.7+j)+'s',repeatCount:'indefinite',path:d},k);
+  }));
+  const chain='M'+CO.map(c=>P[c[0]]).join(' L');
+  el('path',{class:'chain',d:chain});
+  for(let i=0;i<4;i++){const k=el('circle',{class:'pkt',r:3.5});el('animateMotion',{dur:'7s',begin:-(i*1.75)+'s',repeatCount:'indefinite',path:chain},k)}
+  if(w) SAT.forEach(([n,[x,y],cs])=>{
+    const g=el('g',{class:'sat','data-of':cs.join(' ')});
+    el('circle',{cx:x,cy:y,r:5},g); el('text',{x:x+10,y:y+4},g).textContent=n;
+  });
+  CO.forEach(([id,yrs])=>{
+    const [x,y]=P[id], a=el('a',{class:'co',href:'#span-'+id,'data-id':id,style:`--c:var(--${id})`});
+    if(id==='atlassian') el('rect',{class:'pulse',x:x-56,y:y-23,width:112,height:46,rx:8},a);
+    el('rect',{x:x-56,y:y-23,width:112,height:46,rx:8},a);
+    el('circle',{class:'led',cx:x-42,cy:y-7,r:3.5},a);
+    el('text',{class:'n',x:x-32,y:y-2},a).textContent=id;
+    el('text',{class:'y',x:x-32,y:y+14},a).textContent=yrs;
+    const on=()=>{svg.classList.add('focus');svg.querySelectorAll('[data-of~="'+id+'"]').forEach(n=>n.classList.add('hot'));a.classList.add('hot')};
+    const off=()=>{svg.classList.remove('focus');svg.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'))};
+    a.addEventListener('mouseenter',on);a.addEventListener('focus',on);a.addEventListener('mouseleave',off);a.addEventListener('blur',off);
+    a.addEventListener('click',()=>{const d=document.getElementById('span-'+id);if(d)d.open=true});
+  });
+}
+draw(); wide.addEventListener('change',draw);
+
+// draw the waterfall when it scrolls into view
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){e[0].target.classList.add('in');o.disconnect()}},{threshold:.15}).observe(document.querySelector('.trace'));
+
+// ---- /services: registry rows + filter --------------------------------------
+// [owner, name, description, stack, status, live url, source url, filter tags]
+const io='https://rajat19.github.io/', gh='https://github.com/';
+const SVC=[
+ ['rajat19','wanderer','A map-based web app that shows the best places to visit, with temperature and rainfall for the selected country and month.','TypeScript · React · Tailwind · Firebase','live',io+'travel/',gh+'rajat19/travel','js'],
+ ['rajat19','card-assist','Compares credit cards and finds the best one for your use case.','TypeScript · React · Firebase · Gemini','live',io+'card-assist/',gh+'rajat19/card-assist','js ai'],
+ ['rajat19','dota-counter','Pick counter heroes and items for Dota 2 heroes and team build-up.','TypeScript · React · Tailwind','live',io+'dota/',gh+'rajat19/dota','js'],
+ ['rajat19','cracking-interview','Helps you prepare for interviews with questions and answers.','TypeScript · Next.js · Tailwind · Firebase','live',io+'cracking-interview/',gh+'rajat19/cracking-interview','js'],
+ ['rajat19','fund-guru','Find the best funds to invest in and manage a portfolio.','TypeScript · React · Firebase · Gemini','live',io+'fund-guru/',gh+'rajat19/fund-guru','js ai'],
+ ['rajat19','travelog','My travel blog.','TypeScript · Next.js · Tailwind','live',io+'travelog/',gh+'rajat19/travelog','js'],
+ ['rajat19','jobfinder','Finds jobs on LinkedIn, Indeed and other platforms based on your résumé.','TypeScript · Next.js · Gemini · OpenAI','source','',gh+'rajat19/jobfinder','js ai'],
+ ['rajat19','brickd','Construction details generated from an architect\'s designs.','TypeScript · React · Gemini','live',io+'brickd/',gh+'rajat19/brickd','js ai'],
+ ['geek-paradox','split-bill','An alternative to Splitwise for splitting bills with friends and family.','TypeScript · React · Vite · Firebase','live','https://geek-paradox.github.io/split-bill/',gh+'geek-paradox/split-bill','js'],
+ ['rajat19','system-design','A guide to system design concepts, patterns and best practices.','Java · Jekyll · Python','live',io+'system-design/',gh+'rajat19/system-design','py java'],
+ ['rajat19','interview-questions','A curated collection of interview questions and answers across domains.','Jekyll · Ruby','live',io+'interview-questions/',gh+'rajat19/interview-questions',''],
+ ['rajat19','med-portfolio','Generates a portfolio site for doctors and clinics.','TypeScript · Next.js · Tailwind · Firebase','live',io+'med-portfolio-studio/','','js'],
+ ['rajat19','torrent-crawler','Scrapes torrent metadata from various sources into a searchable interface.','Python','live',io+'torrent-crawler/',gh+'rajat19/torrent-crawler','py'],
+ ['nullifiers','hackerrank-crawler','Scrapes solutions to Hackerrank problems into a searchable interface.','Python','live','https://nullifiers.github.io/Hackerrank-Solution-Crawler/',gh+'nullifiers/Hackerrank-Solution-Crawler','py'],
+ ['rajat19','jsniper','Starter templating for TypeScript and JavaScript projects.','TypeScript · Node.js','live',io+'jsniper/',gh+'rajat19/jsniper','js'],
+ ['rajat19','portfolio','This site.','TypeScript · React · Tailwind · Vite','live',io,gh+'rajat19/rajat19.github.io','js'],
+ ['paytm','cashback-offers','Multi-tiered reward system handling millions of transactions daily, with real-time cashback distribution and fraud detection.','Node.js · Java · MongoDB · Redis · Kafka','live','https://paytm.com','','js java work'],
+ ['paytm','scratch-card','Scratch card rewards with dynamic prize allocation and engagement analytics.','Node.js · Java · MongoDB · Redis · Kafka · Storm','live','https://paytm.com','','js java work'],
+ ['smartprix','international','Global price comparison with multi-currency support.','Node.js · React · MySQL','live','https://smartprix.com','','js work'],
+ ['justwravel','web','Travel booking with custom itinerary planning and local guide connections.','PHP · CodeIgniter','live','https://justwravel.com','','php work'],
+ ['rajat19','geosearch','Location-based search engine with geospatial queries.','PHP · Laravel','source','',gh+'rajat19/Geosearch','php'],
+ ['aktu','model-paper-portal','Model papers and study material for students of the state technical university.','PHP · MySQL','archived','',gh+'rajat19/QP-Portal','php work'],
+ ['sysbiome','samarpan','Healthcare management system for hospitals and clinics.','PHP · Laravel · MySQL','archived','','','php work'],
+ ['akgec','timetable','Faculty timetable management for colleges.','PHP · MySQL','archived','',gh+'rajat19/Timetable','php work'],
+];
+const reg=document.getElementById('registry');
+reg.innerHTML=SVC.map(([o,n,d,k,st,live,src,t])=>
+  `<details class="svcrow" id="svc-${n}" data-t="${t}"><summary><i class="st ${st}" role="img" aria-label="${st}" title="${st}"></i><span class="nm"><span>${o}/</span>${n}</span><span class="ds">${d}</span><span class="sk">${k}</span><span class="ar">▸</span></summary>`+
+  `<div class="more"><p>${d}</p><ul class="tags" style="margin-bottom:14px">${k.split(' · ').map(x=>`<li>${x.toLowerCase()}</li>`).join('')}</ul>`+
+  `<p class="lk">${live?`<a href="${live}">open ↗</a>`:''}${src?`<a href="${src}">source ↗</a>`:''}${!live&&!src?'<span style="color:var(--dim)">no public link</span>':''}</p></div></details>`).join('');
+document.getElementById('svc-n').textContent=SVC.length;
+document.getElementById('svc-live').textContent=SVC.filter(v=>v[4]==='live').length;
+document.getElementById('chips').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const f=b.dataset.f; let n=0;
+  document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  reg.querySelectorAll('.svcrow').forEach(r=>{const on=f==='all'||r.dataset.t.split(' ').includes(f);r.hidden=!on;n+=on});
+  document.getElementById('svc-count').textContent=n+' of '+SVC.length;
+});
+
+// ---- /deps: months in production per technology, derived from roles ---------
+// [company, start month, end month (months since Jun 2017), technologies]
+const ROLES=[['smartprix',0,14,'node.js marko vue php postgres'],['paytm',14,42,'node.js java mysql kafka storm'],
+ ['paytm',42,50,'node.js java mysql mongodb cassandra redis kafka storm'],['myntra',50,59,'go redis postgres'],
+ ['indeed',59,83,'java spring-boot react mongodb kafka'],['indeed',83,114,'java spring-boot python react mongodb llm'],
+ ['atlassian',114,Math.max(NOW,115),'kotlin spring-boot python postgres databricks sql ml-ops automl llm']];
+const D={}; ROLES.forEach(([c,a,b,ts],i)=>ts.split(' ').forEach(t=>{const d=D[t]||(D[t]={m:0,at:[],end:0,now:false});d.m+=b-a;if(!d.at.includes(c))d.at.push(c);d.end=Math.max(d.end,b);d.now=d.now||i===ROLES.length-1}));
+const deps=Object.entries(D).sort((a,b)=>b[1].m-a[1].m), top12=deps.slice(0,12), max=top12[0][1].m;
+const ym=m=>(m>=12?Math.floor(m/12)+'y ':'')+(m%12?m%12+'m':'').trim()||'new';
+document.getElementById('deplist').innerHTML='<div class="dep h"><span>technology</span><span>time in production</span><span></span><span class="at">used at</span><span class="last">last</span></div>'+
+  top12.map(([t,d])=>`<div class="dep"><span>${t}</span><span class="bar"><i style="--w:${d.m/max}"></i></span><span class="yr">${ym(d.m)}</span>`+
+  `<span class="at">${d.at.map(c=>`<i style="--c:var(--${c})" title="${c}"></i>`).join('')}</span><span class="last">${d.now?'now':2017+Math.floor((5+d.end-1)/12)}</span></div>`).join('');
+document.getElementById('also').textContent='also: '+deps.slice(12).map(d=>d[0]).join(' · ');
+// side projects are not roles, so they get their own line: stack by number of projects
+const side={}; SVC.filter(v=>!v[7].includes('work')).forEach(v=>v[3].split(' · ').forEach(k=>side[k]=(side[k]||0)+1));
+document.getElementById('side').textContent='in side projects: '+Object.entries(side).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([k,n])=>k.toLowerCase()+' ×'+n).join(' · ');
+
+// ---- /contact: copy email -----------------------------------------------------
+document.getElementById('copy').addEventListener('click',e=>{
+  navigator.clipboard&&navigator.clipboard.writeText('rajatsri94@gmail.com').then(()=>{e.target.textContent='copied';setTimeout(()=>e.target.textContent='copy',1500)});
+});
+
+// ---- navigation: mark the section in view, open a row when linked to -----------
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+  document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['top','about','experience','projects','skills','contact'].forEach(id=>spy.observe(document.getElementById(id)));
+function openHash(){const t=location.hash.length>1&&document.getElementById(location.hash.slice(1)), d=t&&t.closest('details'); if(d) d.open=true}
+addEventListener('hashchange',openHash); openHash();
+</script>
+</body>
+</html>

@@ -15,5 +15,12 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: 'dist',
+    // two pages: the current site at / and the redesign at /v2/
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        v2: path.resolve(__dirname, "v2/index.html"),
+      },
+    },
   },
 }));
