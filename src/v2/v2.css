@@ -223,6 +223,7 @@ h2 em{display:block;font-style:normal;font-weight:400;font-size:.46em;line-heigh
 .dock{display:none}
 
 footer{padding:28px 0 56px;font:12px/1.6 var(--mono);color:var(--dim)}
+footer a:hover{color:var(--fg)}
 
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;min-height:0;padding-block:40px 24px}

@@ -138,7 +138,7 @@ export default function App() {
   const active = useActiveSection();
   useOpenLinkedRow();
   const day = new Date().getDate() - 1;
-  // the light theme is the Riso skin (riso.css); v2/index.html restores a saved choice before first paint
+  // the light theme is the Riso skin (riso.css); index.html restores a saved choice before first paint
   const [riso, setRiso] = useState(() => document.documentElement.dataset.skin === "riso");
   const flip = () => {
     const next = !riso;
@@ -171,7 +171,7 @@ export default function App() {
         <Contact />
       </main>
 
-      <footer className="wrap">Built with Vite and React · every number on this page is computed from the content.</footer>
+      <footer className="wrap">Built with Vite and React · every number on this page is computed from the content. <a href="v1/">Previous design</a></footer>
 
       <nav className="dock" aria-label="Sections">
         {["top", ...SECTIONS].map((id) => <a key={id} href={`#${id}`} aria-current={active === id}>{id === "top" ? "home" : id}</a>)}
